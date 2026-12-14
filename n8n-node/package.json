@@ -1,14 +1,16 @@
 {
   "name": "@g-digital/n8n-nodes-ead-factory",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "EAD Factory connector for n8n — Digital Trust services from EAD Trust for your n8n automations. Generate certified evidence (SHA-256 hashing, S3 upload, qualified TSP/DLT timestamping), run full signature-request workflows, and send certified notifications. Maintained by g-digital by Garrigues — an eIDAS-qualified trust services provider.",
   "license": "MIT",
-  "homepage": "https://github.com/g-digital-by-Garrigues/EAD-Factory-MCP",
+  "homepage": "https://github.com/g-digital-by-Garrigues/n8n-nodes-ead-factory#readme",
   "author": { "name": "g-digital by Garrigues", "email": "g-digital@garrigues.com" },
   "repository": {
     "type": "git",
-    "url": "https://github.com/g-digital-by-Garrigues/EAD-Factory-MCP",
-    "directory": "n8n-node"
+    "url": "https://github.com/g-digital-by-Garrigues/n8n-nodes-ead-factory"
+  },
+  "bugs": {
+    "url": "https://github.com/g-digital-by-Garrigues/n8n-nodes-ead-factory/issues"
   },
   "keywords": [
     "n8n",
@@ -18,8 +20,9 @@
   ],
   "main": "dist/index.js",
   "scripts": {
-    "build": "tsup && copyfiles -u 0 \"nodes/**/*.png\" \"nodes/**/*.svg\" \"nodes/**/*.json\" \"credentials/**/*.png\" \"credentials/**/*.svg\" dist",
-    "lint": "eslint nodes credentials --ext .ts",
+    "build": "n8n-node build",
+    "lint": "n8n-node lint",
+    "lint:fix": "n8n-node lint --fix",
     "prepublishOnly": "npm run build"
   },
   "files": [
@@ -40,10 +43,9 @@
     "n8n-workflow": "*"
   },
   "devDependencies": {
+    "@n8n/node-cli": "*",
     "@types/node": "^20.0.0",
-    "copyfiles": "^2.4.1",
-    "n8n-workflow": "^1.79.0",
-    "tsup": "^8.0.0",
-    "typescript": "^5.0.0"
+    "eslint": "9.39.4",
+    "typescript": "5.9.3"
   }
 }

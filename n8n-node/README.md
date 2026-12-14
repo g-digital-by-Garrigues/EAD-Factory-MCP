@@ -1,8 +1,22 @@
 # EAD Factory — n8n connector
 
-> EAD Factory connector for n8n — Digital Trust services from EAD Trust for your n8n automations. Generate certified evidence (SHA-256 hashing, S3 upload, qualified TSP/DLT timestamping), run full signature-request workflows, and send certified notifications. Maintained by g-digital by Garrigues — an eIDAS-qualified trust services provider.
+**Digital Trust services for your n8n workflows and AI agents.** EAD Factory brings the qualified eIDAS trust services into your own legal and business processes: certified evidence, e-signature and certified notices. Every step is a native n8n operation.
 
-Install this connector and use EAD Factory operations as steps inside any n8n workflow. Each operation maps to one capability of the underlying EAD Factory platform.
+## What you can automate
+
+- **Evidence Manager.** Put a qualified timestamp on any kind of evidence — transactions, legal documents, multimedia, IoT data — keep it in custody with legal value, and generate its evidence certificate whenever you need to prove it to a third party.
+- **Signature Manager.** Add simple or advanced e-signature to any digital process: prepare the request with its documents, signatories, validators and observers, start it, and collect the signed documents with their certificate.
+- **Notice Manager.** Bring EADTrust's certified electronic delivery into your communications: prepare a notice with its documents and recipients, follow its status and obtain its certificate.
+
+Use the operations one by one in your own workflows, or hand the connector to an n8n AI Agent and let it run the whole process.
+
+## Why EAD Factory
+
+- **A regulated platform under your processes.** EAD Factory is an eIDAS-regulated platform as a service: it acts as a qualified trust service provider that you integrate into your organisation, so you can prove compliance and stand behind a signature, a notice or a file.
+- **A qualified provider behind it.** EAD Factory is a product of [EADTrust](https://www.eadtrust.eu), a qualified trust service provider under eIDAS, designed by g-digital, the digital business of Garrigues.
+- **Real European sovereignty.** A sovereign cloud that is 100% European: your data stays in the European Union, protected by an exclusively European regulatory and compliance framework.
+
+[Discover EAD Factory](https://www.eadtrust.eu/integracion-ead-factory/) and bring legal certainty into your automations.
 
 ## Install (self-hosted n8n)
 
@@ -14,9 +28,7 @@ Then restart n8n. The node will appear in the Nodes panel under "EAD Factory".
 
 ## Using with n8n AI Agent
 
-For AI-driven automation, configure an **n8n AI Agent node** with the following system prompt. It covers all lifecycle workflows: evidence creation, certified notifications, signature processes, dossier certification.
-
-**→ Full system prompt and workflow guide:** [`@g-digital/n8n-agent-system-prompt`](https://www.npmjs.com/package/@g-digital/mcp-gocertius) — see the `docs/n8n-agent-workflows/gocertius-ead-system-prompt.md` in [MCP_Market_Distribution](https://github.com/g-digital-by-Garrigues/MCP_Market_Distribution/blob/main/docs/n8n-agent-workflows/gocertius-ead-system-prompt.md).
+For AI-driven automation, configure an **n8n AI Agent node** with the following system prompt. It covers all lifecycle workflows: evidence creation, certified notifications, signature processes.
 
 ### Quick system prompt snippet
 
@@ -26,9 +38,8 @@ Paste this into your AI Agent node's **System Message**:
 You are a Digital Trust assistant using the EAD Factory n8n connector.
 UUID generation: generate UUID v4 for all `id` fields you must supply.
 IDs from responses: never invent path parameters — always use values returned by previous tool calls.
-Async operations: after evidence_seal, dossier_certify, signature activation — poll the corresponding list/status tool until the terminal state is reached before proceeding.
+Async operations: after evidence_group_close, signature activation — poll the corresponding list/status tool until the terminal state is reached before proceeding.
 File uploads: when a tool returns uploadFileUrl or url, PUT the file bytes there with a separate HTTP Request node before calling the next step.
-See the full lifecycle guide at: https://github.com/g-digital-by-Garrigues/MCP_Market_Distribution/blob/main/docs/n8n-agent-workflows/gocertius-ead-system-prompt.md
 ```
 
 ## Operations
@@ -56,7 +67,7 @@ See the full lifecycle guide at: https://github.com/g-digital-by-Garrigues/MCP_M
 | `evidence_group_evidence_upload_url_create` | Creates a fresh presigned upload URL for an ALREADY-REGISTERED evidence in a group — step 2 of the register-then-upload flow (PUT the file bytes to the returned URL). Use when the URL from evidence_group_evidence_register expired or was lost. Requires: caseFileId + evidenceGroupId + evidenceId. Who uploads: this tool only returns the presigned URL — you must PUT the raw file bytes to it yourself (no Authorization header; the composite tools also send x-amz-checksum-sha256 with the base64 SHA-256 of the file). To have the server upload for you, use evidence_create_sealed with a FileInput file instead. |
 | `evidence_thumbnail_url_get` | Retrieves a temporary URL for an image evidence's thumbnail at the requested size — use for quick visual verification without downloading the original file. Requires: caseFileId + evidenceGroupId + evidenceId (image-type evidence only) and a thumbnailSize path value. |
 | `evidence_search` | Searches evidences across the tenant with optional filters (state, dates, pagination) — not scoped to one group. Use to find an evidenceId or audit what exists; for one group's content use evidence_group_get instead. |
-| `generate_evidence` | Register a new evidence (legacy top-level name; not scoped to a specific evidence group at creation time, unlike evidence_group_evidence_register). Use for standalone evidence outside the group-based flow, or for continuity with the legacy EAD-Factory-MCP integration. Requires the file's SHA-256 hash. Prefer evidence_create_sealed for a new, complete evidence group + evidence + seal flow. Custody type: INTERNAL = EAD Factory stores and custodies the file itself. EXTERNAL = The file lives outside EAD Factory — you attest to its hash only, EAD Factory never stores the bytes. Testimony (qualified proof) provider family: TSP = Trusted Service Provider — eIDAS-qualified electronic timestamp; the legally strongest proof tier. DLT = Distributed Ledger Technology — blockchain-anchored proof; immutable and independently verifiable. requiredTestimonyProviders takes provider NAMES (e.g. EADTrust — not 'TSP'), and every one must also appear in testimony's providers; an empty testimony is refused. Typical: testimony { TSP: { required: true, providers: ['EADTrust'] } } with requiredTestimonyProviders ['EADTrust']; DLT (ledger proof, provider Hedera) is coming soon: until the platform enables it, a DLT provider is refused (400 PROVIDER_NOT_CONFIGURED). INTERNAL custody needs fileName. Who uploads: this tool registers the evidence and returns a presigned URL — you must PUT the raw file bytes to it yourself (no Authorization header; the composite tools also send x-amz-checksum-sha256 with the base64 SHA-256 of the file). To have the server upload for you, use evidence_create_sealed with a FileInput file instead. |
+| `generate_evidence` | Register a new evidence (legacy top-level name; not scoped to a specific evidence group at creation time, unlike evidence_group_evidence_register). Use for standalone evidence outside the group-based flow, or to keep an existing workflow as it is. Requires the file's SHA-256 hash. Prefer evidence_create_sealed for a new, complete evidence group + evidence + seal flow. Custody type: INTERNAL = EAD Factory stores and custodies the file itself. EXTERNAL = The file lives outside EAD Factory — you attest to its hash only, EAD Factory never stores the bytes. Testimony (qualified proof) provider family: TSP = Trusted Service Provider — eIDAS-qualified electronic timestamp; the legally strongest proof tier. DLT = Distributed Ledger Technology — blockchain-anchored proof; immutable and independently verifiable. requiredTestimonyProviders takes provider NAMES (e.g. EADTrust — not 'TSP'), and every one must also appear in testimony's providers; an empty testimony is refused. Typical: testimony { TSP: { required: true, providers: ['EADTrust'] } } with requiredTestimonyProviders ['EADTrust']; DLT (ledger proof, provider Hedera) is coming soon: until the platform enables it, a DLT provider is refused (400 PROVIDER_NOT_CONFIGURED). INTERNAL custody needs fileName. Who uploads: this tool registers the evidence and returns a presigned URL — you must PUT the raw file bytes to it yourself (no Authorization header; the composite tools also send x-amz-checksum-sha256 with the base64 SHA-256 of the file). To have the server upload for you, use evidence_create_sealed with a FileInput file instead. |
 | `evidence_update_bulk` | Updates the editable metadata of SEVERAL evidences in one call (each entry carries its own evidenceId and changes). Prefer evidence_update for a single evidence. Requires: the evidenceIds to update (evidence_search to find them). |
 | `get_evidence` | Retrieves an evidence record's details and status by ID (legacy top-level name). Use to check an evidence's timestamping status (IN_PROCESS / COMPLETED / ERROR) after registration. Requires: generate_evidence or evidence_group_evidence_register → evidenceId. |
 | `evidence_delete` | Permanently deletes one evidence by evidenceId (no group path needed). Destructive; sealed content should not be deleted — use only for drafts or mis-registered evidence. Answers 409 while the evidence is still being timestamped (status IN_PROCESS, e.g. tspTimestamp STARTED): wait for get_evidence to show it finished, then delete (seen live on INT). Requires: evidence_group_evidence_register or generate_evidence → evidenceId. |
@@ -64,7 +75,7 @@ See the full lifecycle guide at: https://github.com/g-digital-by-Garrigues/MCP_M
 | `evidence_download_url_create` | Creates a temporary download URL for an evidence's stored file when you only hold the evidenceId (no group path needed — same bytes as evidence_group_evidence_download_url_create). Requires: generate_evidence or evidence_group_evidence_register → evidenceId. |
 | `evidence_upload_url_create` | Creates a fresh presigned upload URL for an already-registered evidence by evidenceId — step 2 of the register-then-upload flow (PUT the file bytes to the returned URL). Pairs with generate_evidence the way evidence_group_evidence_upload_url_create pairs with evidence_group_evidence_register. Requires: generate_evidence → evidenceId. Who uploads: this tool only returns the presigned URL — you must PUT the raw file bytes to it yourself (no Authorization header; the composite tools also send x-amz-checksum-sha256 with the base64 SHA-256 of the file). To have the server upload for you, use evidence_create_sealed with a FileInput file instead. |
 | `evidence_temp_file_upload_url_create` | Creates a presigned upload URL for a TEMPORARY file not yet registered as evidence. Use for staging content that another operation will reference; for real evidence prefer the register-then-upload flow (evidence_group_evidence_register) or the evidence_create_sealed composite, which handle registration and upload together. Who uploads: this tool only returns the presigned URL — you must PUT the raw file bytes to it yourself (no Authorization header; the composite tools also send x-amz-checksum-sha256 with the base64 SHA-256 of the file). To have the server upload for you, use evidence_create_sealed with a FileInput file instead. |
-| `evidence_multipart_upload_start` | Starts a MULTIPART upload session for a large evidence file and REGISTERS the evidence itself (returns the upload ID). Use when a single presigned PUT is not enough for the file size. Mint a NEW evidenceId: do not register it first — an ID that already exists answers 409 evidence_already_exist (seen live on INT, 2026-11-28). Send testimony and requiredTestimonyProviders by provider name, as in evidence_group_evidence_register. Who uploads: this server exposes neither the per-part upload links nor the step that completes a multipart upload, so a multipart upload cannot be finished through MCP tools. For a file the server can ingest (up to MCP_FILE_MAX_BYTES), use evidence_create_sealed with a FileInput file instead. |
+| `evidence_multipart_upload_start` | Starts a MULTIPART upload session for a large evidence file and REGISTERS the evidence itself (returns the upload ID). Use when a single presigned PUT is not enough for the file size. Mint a NEW evidenceId: do not register it first — an ID that already exists answers 409 evidence_already_exist (seen live on INT, 2026-11-28). Send testimony and requiredTestimonyProviders by provider name, as in evidence_group_evidence_register. Who uploads: this connector offers neither the per-part upload links nor the step that completes a multipart upload, so a multipart upload cannot be finished from n8n. For a file that fits in a single upload, register it with evidence_group_evidence_register and PUT the file to the upload URL it returns. |
 | `evidence_group_delete_bulk` | Permanently deletes SEVERAL evidence groups of one case file in one call. Destructive — prefer evidence_group_discard for a single group, and never delete sealed groups that back issued reports. Requires: caseFileId + the evidenceGroupIds to delete (evidence_group_search to find them). |
 | `evidence_group_create` | Creates an evidence group inside a case file — evidence records are always registered inside a group, never standalone (except via the legacy generate_evidence tool). Use when starting a new batch of related evidence (e.g. all files for one incident). Like evidence_case_file_create, `ID` is CALLER-SUPPLIED (generate a fresh UUID v4 yourself). Requires: evidence_case_file_create → caseFileId. The platform REQUIRES a `code` unique across every group of the tenant (≤ 50 characters; the ID itself works), although the contract marks it optional: without it it answers 500. Returns no body — the ID you sent is the evidenceGroupId. Example: evidence_group_create({ ID: '<generate a UUID v4>', code: '<the same UUID>', caseFileId, type: 'FILE' }) — then evidence_group_evidence_register into it, and evidence_group_close once every evidence in the group has been uploaded. |
 | `evidence_group_get` | Gets one evidence group's details — status (OPEN/CLOSED), seal information, and its evidences with their upload states. Use to verify every file was uploaded before evidence_group_close, or to check the seal after closing. Requires: caseFileId + evidence_group_create → evidenceGroupId. |
@@ -90,21 +101,48 @@ See the full lifecycle guide at: https://github.com/g-digital-by-Garrigues/MCP_M
 | `notification_request_create` | Creates a new notification request (draft) — the top-level container for receivers and attachments in a certified-notification flow. Use this first, before any other Notification-manager tool. No prerequisites. Set `autosend: true` to also send immediately on activation of the first receiver batch, or leave it false to add receivers/documents over several calls before calling notification_request_send yourself. Returns requestId and one notificationId per receiver already on the request (if any were included inline). |
 | `notification_request_status` | Searches notifications, optionally filtered by requestId and/or delivery state — the closest equivalent to "checking a request's status": a request fans out into one notification per receiver, each with its own state history, so this returns every notification matching the filter with its current state. Omit requestId to search across every request. Requires: notification_request_create → requestId (if filtering to one request). |
 | `notification_receiver_add` | Adds one or more receivers to a draft notification request — each receiver becomes its own per-channel notification under the shared requestId (there is no separate receiverId; track receivers by the notificationIds this call returns). Use once per batch of receivers before calling notification_request_send. Requires: notification_request_create → requestId. Each receiver's shape depends on its `provider` (SMTP/SMS/NOTICEMAN/WFB) — see the schema for the fields each variant needs. Notification delivery provider: SMTP = Email delivery. SMS = SMS text message delivery. NOTICEMAN = EAD Factory's own certified notification channel (qualified electronic delivery). NOTICEMAN_AND_WHATSAPP = Certified channel plus a WhatsApp copy. NOTICEMAN_AND_WHATSAPP_AND_RCS = Certified channel plus WhatsApp and RCS copies. NOTICEMAN_AND_RCS = Certified channel plus an RCS (Rich Communication Services) copy. WFB = WhatsApp Business messaging, uncertified (no Noticeman qualified channel). RCS = RCS (Rich Communication Services) messaging only, uncertified. |
-| `notification_document_add` | Registers one or more document attachments (metadata only — fileName + SHA-256 hash) on a draft notification request. Use once per batch of documents before activating. Requires: notification_request_create → requestId. This only registers metadata: the result's uploadLinks carry one presigned URL per attachment (url, expiration, fileId) — call notification_document_upload_url_create only when a link has expired, passing its fileId as attachmentId. Who uploads: you must PUT each file's raw bytes to its uploadLinks url yourself (no Authorization header; the composite tools also send x-amz-checksum-sha256 with the base64 SHA-256 of the file). No MCP tool uploads notification attachments, so this PUT is always yours. |
-| `notification_document_upload_url_create` | Creates a fresh presigned upload URL for a document attachment already registered via notification_document_add — needed only when the uploadLinks url that call returned has expired. Requires: notification_request_create → requestId, and the attachment's ID as attachmentId (the fileId in notification_document_add's uploadLinks). Who uploads: this tool only returns the presigned URL — you must PUT the raw file bytes to it yourself (no Authorization header; the composite tools also send x-amz-checksum-sha256 with the base64 SHA-256 of the file). No MCP tool uploads notification attachments, so this PUT is always yours. |
+| `notification_document_add` | Registers one or more document attachments (metadata only — fileName + SHA-256 hash) on a draft notification request. Use once per batch of documents before activating. Requires: notification_request_create → requestId. This only registers metadata: the result's uploadLinks carry one presigned URL per attachment (url, expiration, fileId) — call notification_document_upload_url_create only when a link has expired, passing its fileId as attachmentId. Who uploads: you must PUT each file's raw bytes to its uploadLinks url yourself (no Authorization header; the composite tools also send x-amz-checksum-sha256 with the base64 SHA-256 of the file). No operation of this connector uploads notification attachments, so this PUT is always yours. |
+| `notification_document_upload_url_create` | Creates a fresh presigned upload URL for a document attachment already registered via notification_document_add — needed only when the uploadLinks url that call returned has expired. Requires: notification_request_create → requestId, and the attachment's ID as attachmentId (the fileId in notification_document_add's uploadLinks). Who uploads: this tool only returns the presigned URL — you must PUT the raw file bytes to it yourself (no Authorization header; the composite tools also send x-amz-checksum-sha256 with the base64 SHA-256 of the file). No operation of this connector uploads notification attachments, so this PUT is always yours. |
 | `notification_certificate_generate` | Generates a delivery-certificate report for one or more notifications on a request. Use once notification_request_status shows the relevant notifications have left their in-flight state. Requires: notification_request_create → requestId, notification_request_status → notificationIds. Returns a reportId — call notification_certificate_pdf_url_get with it to get the actual download URL (2-step, same shape as Evidence's report tools). |
 | `notification_certificate_pdf_url_get` | Retrieves the download URL for a previously generated notification delivery certificate. Requires: notification_certificate_generate → reportId. |
 
+### Retired operations
+
+These are no longer offered when you add the node to a workflow. A node you saved while they existed keeps them: n8n runs every node on the node version it was built with.
+
+| Operation | Kept up to node version | Description |
+|---|---|---|
+| `notification_document_download_url_create` | 1 | Creates a presigned download URL for a document attachment on a notification request. Requires: notification_request_create → requestId, notification_document_add → attachmentId. |
+
 ## Credentials
 
-This node requires a "EAD Factory API" credential with the following fields:
+This node requires a "EAD Factory OAuth2 API" credential with the following fields:
 
 | Field | Description | Required? | Secret? |
 |---|---|---|---|
 | `API Base URL` | Gateway ROOT URL (e.g. https://api.int.gcloudfactory.com) — each manager's path prefix is appended automatically; do NOT include a manager path here | no | no |
+| `Access Token URL` | Token endpoint URL for the OAuth2 client_credentials flow. | yes | no |
+| `Client ID` | OAuth2 client_credentials client ID. | yes | no |
+| `Client Secret` | OAuth2 client_credentials client secret. (See https://webforms.pipedrive.com/f/bYUKJVgt3TZ0QiINtf0mimlgL3BJw79kQaN3i7nXnqoPYabRqYPI5KX9ohhp7T5TTt for credential acquisition.) | yes | yes |
+| `Scope` | Optional OAuth2 scope for the service-account token request. | no | no |
 > **Need credentials?** Sign up or log in at [https://webforms.pipedrive.com/f/bYUKJVgt3TZ0QiINtf0mimlgL3BJw79kQaN3i7nXnqoPYabRqYPI5KX9ohhp7T5TTt](https://webforms.pipedrive.com/f/bYUKJVgt3TZ0QiINtf0mimlgL3BJw79kQaN3i7nXnqoPYabRqYPI5KX9ohhp7T5TTt).
 
 ## Upgrading
+
+### From 1.5.0
+
+**Nothing to do. The credential does not change.**
+
+**The node has two versions and n8n chooses between them for you**: a node already in
+one of your workflows stays on version 1, and a node you add from now on is version 2.
+The difference is one operation that version 1 has and version 2 does not offer:
+**Notice Manager → NM Create Document Download Url**.
+
+If one of your workflows had it, 1.5.0 showed the node as invalid. From 1.5.1 it is valid
+again, and the operation behaves as it did in 1.4.0.
+
+A few descriptions were reworded, and the documentation links on the node and on the
+credential now open this README.
 
 ### From 1.4.x
 
@@ -112,10 +150,9 @@ This node requires a "EAD Factory API" credential with the following fields:
 URL pre-filled with the production gateway (`https://api.gcloudfactory.com`); change it
 to reach another environment. Credentials you already have keep the URL you stored.
 
-**One operation is gone: Notice Manager → NM Create Document Download Url.** It is now a
-helper inside the MCP server that follows the platform's redirect, so it has no single
-REST call behind it. If a saved workflow still contains it, that node no longer has a
-valid operation: remove it.
+**One operation is no longer offered on new nodes: Notice Manager → NM Create Document
+Download Url.** A node you already saved with it keeps the operation, and it behaves as
+it did in 1.4.0.
 
 **JSON fields you type into the node now reach the API as JSON** — the filter, order and
 page of list operations and the other JSON fields. In 1.4.0 a typed value was sent as

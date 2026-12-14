@@ -1,86 +1,52 @@
-# EAD Factory MCP v1.5.0
+# EAD Factory MCP v1.5.1
 
-The evidence tools now work against the platform, signature and notification flows are
-more reliable, and a new diagnostic tool checks your setup. Verified live on EAD Factory
-INT; production has not been verified yet.
+A release for the n8n connector. **The MCP server is unchanged from 1.5.0**: nothing to do
+for a server deployment — Docker image, npx or any MCP client.
 
-## Your credential does not change
+## Changed in the n8n connector
 
-The service account (OAuth2 client credentials) is still the only supported flow, with
-the same variables as 1.4.0.
+**The connector has its own repository:**
+[g-digital-by-Garrigues/n8n-nodes-ead-factory](https://github.com/g-digital-by-Garrigues/n8n-nodes-ead-factory).
+The npm package is published from there from this version on. It keeps its name,
+`@g-digital/n8n-nodes-ead-factory`, so an installed node updates as usual.
 
-## Fixed
+**The node has two versions.** A node already in a workflow stays on version 1 and keeps
+the operation that 1.5.0 had removed, **Notice Manager → NM Create Document Download
+Url**; a node added from now on is version 2 and does not offer it. A workflow that 1.5.0
+showed as invalid because of that operation is valid again.
 
-- **No more false errors on evidence.** `evidence_case_file_create`,
-  `evidence_group_create`, `evidence_case_file_relationship_assign` and
-  `generate_evidence` reported MCP error -32602 after a call that had worked. They now
-  return `{ data: {} }`, plus `nextSteps` where the tool has them.
-- **`evidence_create_sealed` works.** It failed at its first step in 1.4.0. It now
-  creates the group id itself and sends it as the unique `code`, asks `EADTrust` for a
-  timestamp by default, accepts an optional per-evidence `testimony` (`TSP` / `DLT`), and
-  rejects an inconsistent testimony before creating anything.
-- **`evidence_multipart_upload_start` works.** It returns the upload id as
-  `{ data: "<id>" }` instead of a JSON parse error. Pass it a new evidence id: it
-  registers the evidence itself, and an existing id answers 409.
-- **`signature_request_full` waits until the documents are ready** before activating,
-  instead of failing with "Network error".
-- **Search filters apply.** Query objects are sent flat (`size=1`, not `filter[size]=1`);
-  the API ignored the bracketed form, so searches came back unfiltered.
-- **`notification_request_send` works from any MCP client** and completes through its own
-  bounded polling (about 100 s).
-- **`notification_receiver_add` accepts `SMTP` / `NOTICEMAN` / `SMS` / `WFB`** as
-  providers, as its description always said.
-- **Errors keep the platform's reason**, including field-by-field validation errors.
-- **A blank `MCP_TRANSPORT=` starts in stdio** (1.4.0 refused to start).
+**The documentation links open the connector's own README**, on the node and on the
+credential. The credential's link used to open a contact form.
 
-## New
-
-- **`ead_factory_health`**: a read-only check of your setup — a fresh token and one
-  read-only call per manager (Evidence, Signature, Notification). Not registered when
-  `MCP_HTTP_PUBLIC=true`.
-- **Optional inputs:** `ignoreNotCompletedEvidences` on both report tools,
-  `notificationProvider` on `create_signature_request`, and `provider` on
-  `add_signatory_to_document`, `add_validator_to_signatory` and
-  `add_observer_to_document`.
-- **Timestamping:** only TSP (`EADTrust`) is available today. DLT (Hedera) is coming soon;
-  until the platform enables it, asking for a DLT provider answers 400
-  `PROVIDER_NOT_CONFIGURED`.
-
-## May affect existing callers
-
-- `evidence_case_file_relationship_assign` and `evidence_multipart_upload_start` now
-  return `{ data: … }`; `evidence_create_sealed` returns `sealedEvidences` (id and
-  sha256). In 1.4.0 these calls ended in an error anyway.
-- `template` on `evidence_case_file_report_preview` / `_generate` must match
-  `^[A-Z][A-Z0-9_]+$`.
-- Known, unchanged: search filters that take arrays (`id`, `groupId`, `groupType`) fail
-  before any request is sent.
-
-## Tools
-
-65 tools, up from 64 (64 when `MCP_HTTP_PUBLIC=true`).
-
-## Configuration
-
-Nothing to change. `.env.example` now also documents six optional variables the server
-already read: `MCP_TRANSPORT`, `MCP_BRIDGE_STATE_FILE`, `MCP_FILE_MAX_BYTES`,
-`MCP_FILE_ALLOWED_ROOTS`, `MCP_FILE_URL_ALLOWED_HOSTS` and `MCP_OTEL_ENABLED`. The Docker
-image starts the HTTP transport; to use it from an MCP client over stdio, add
-`-e MCP_TRANSPORT=stdio` to `docker run`.
+Some texts read better in n8n: the description of four operations.
 
 ## Upgrading the n8n connector
 
 <!-- N8N_UPGRADE -->
+### From 1.5.0
+
+**Nothing to do. The credential does not change.**
+
+**The node has two versions and n8n chooses between them for you**: a node already in
+one of your workflows stays on version 1, and a node you add from now on is version 2.
+The difference is one operation that version 1 has and version 2 does not offer:
+**Notice Manager → NM Create Document Download Url**.
+
+If one of your workflows had it, 1.5.0 showed the node as invalid. From 1.5.1 it is valid
+again, and the operation behaves as it did in 1.4.0.
+
+A few descriptions were reworded, and the documentation links on the node and on the
+credential now open this README.
+
 ### From 1.4.x
 
 **The credential does not change.** A credential you create from now on has its API Base
 URL pre-filled with the production gateway (`https://api.gcloudfactory.com`); change it
 to reach another environment. Credentials you already have keep the URL you stored.
 
-**One operation is gone: Notice Manager → NM Create Document Download Url.** It is now a
-helper inside the MCP server that follows the platform's redirect, so it has no single
-REST call behind it. If a saved workflow still contains it, that node no longer has a
-valid operation: remove it.
+**One operation is no longer offered on new nodes: Notice Manager → NM Create Document
+Download Url.** A node you already saved with it keeps the operation, and it behaves as
+it did in 1.4.0.
 
 **JSON fields you type into the node now reach the API as JSON** — the filter, order and
 page of list operations and the other JSON fields. In 1.4.0 a typed value was sent as
