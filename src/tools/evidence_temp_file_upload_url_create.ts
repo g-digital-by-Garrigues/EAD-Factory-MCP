@@ -16,7 +16,7 @@ const inputSchema = applyFieldGlosses(rawInputSchema, {"caseFileId":"MANDATORY. 
 
 export const evidence_temp_file_upload_url_create = defineTool({
   name: "evidence_temp_file_upload_url_create",
-  description: "Creates a presigned upload URL for a TEMPORARY file not yet registered as evidence. Use for staging content that another operation will reference; for real evidence prefer the register-then-upload flow (evidence_group_evidence_register) or the evidence_create_sealed composite, which handle registration and upload together. Who uploads: this tool only returns the presigned URL — you must PUT the raw file bytes to it yourself (no Authorization header; the composite tools also send x-amz-checksum-sha256 with the base64 SHA-256 of the file). To have the server upload for you, use evidence_create_sealed with a FileInput file instead.",
+  description: "Creates a presigned upload URL for a TEMPORARY file not yet registered as evidence. Use for staging content that another operation will reference; for real evidence prefer the register-then-upload flow (evidence_group_evidence_register) or the evidence_create_sealed composite, which handle registration and upload together. Who uploads: this tool only returns the presigned URL — you must PUT the raw file bytes to it yourself (no Authorization header; no checksum header is needed: a temporary file is declared without a hash, so its URL is not signed with one). To have the server upload for you, use evidence_create_sealed with a FileInput file instead.",
   inputSchema,
   outputSchema: zEvidenceCreateTemporaryFileUploadUrlResponse,
   annotations: {

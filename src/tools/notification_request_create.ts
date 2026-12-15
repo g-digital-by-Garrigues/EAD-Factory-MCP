@@ -16,7 +16,7 @@ const inputSchema = applyFieldGlosses(rawInputSchema, {"caseFileId":"MANDATORY. 
 
 export const notification_request_create = defineTool({
   name: "notification_request_create",
-  description: "Creates a new notification request (draft) — the top-level container for receivers and attachments in a certified-notification flow. Use this first, before any other Notification-manager tool. No prerequisites. Set `autosend: true` to also send immediately on activation of the first receiver batch, or leave it false to add receivers/documents over several calls before calling notification_request_send yourself. Returns requestId and one notificationId per receiver already on the request (if any were included inline).",
+  description: "Creates a new notification request (draft) — the top-level container for receivers and attachments in a certified-notification flow. Use this first, before any other Notification-manager tool. No prerequisites. Set `autosend: true` to also send immediately on activation of the first receiver batch, or leave it false to add more receivers and documents over several calls before calling notification_request_send yourself. `language` and `data` are both required: `data.provider` names the channel (SMTP, NOTICEMAN, SMS, WFB, RCS) and `data` carries that channel's block — for SMTP, `data.smtp` with a `subject` and at least one `receiver`. Without `data` the platform answers 500 with no detail. Returns requestId and one notificationId per receiver given here.",
   inputSchema,
   outputSchema: zNotificationRegisterNotificationResponse,
   annotations: {

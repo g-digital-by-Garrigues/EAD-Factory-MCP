@@ -30,6 +30,10 @@
 // DELIVERING) — including per-recipient failures (DISPATCH_FAILED/ERROR/BOUNCED/etc.), which
 // are surfaced in the result rather than failing the whole Task (a bulk send finishing with
 // some recipients erroring is a normal outcome, not a process failure).
+//
+// The REST mark below puts this tool in the n8n node (Suite-GoCertius-MCP-Generator#132). The node
+// makes only the activate call and does not wait; Distribution words its description for that.
+// n8n-http: POST /api/v1/private/notifications/requests/{requestId}/activate
 // Paths are relative to the emitted location: dist-repos/ead-factory/src/tools/
 
 import { z } from "zod";
