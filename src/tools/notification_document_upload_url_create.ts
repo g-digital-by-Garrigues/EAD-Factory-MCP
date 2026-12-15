@@ -18,7 +18,7 @@ const inputSchema = applyFieldGlosses(rawInputSchema, {"caseFileId":"MANDATORY. 
 
 export const notification_document_upload_url_create = defineTool({
   name: "notification_document_upload_url_create",
-  description: "Creates a fresh presigned upload URL for a document attachment already registered via notification_document_add — needed only when the uploadLinks url that call returned has expired. Requires: notification_request_create → requestId, and the attachment's id as attachmentId (the fileId in notification_document_add's uploadLinks). Who uploads: this tool only returns the presigned URL — you must PUT the raw file bytes to it yourself (no Authorization header; the composite tools also send x-amz-checksum-sha256 with the base64 SHA-256 of the file). No MCP tool uploads notification attachments, so this PUT is always yours.",
+  description: "Creates a fresh presigned upload URL for a document attachment already registered via notification_document_add — needed only when the uploadLinks url that call returned has expired. Requires: notification_request_create → requestId, and the attachment's id as attachmentId (the fileId in notification_document_add's uploadLinks). Who uploads: this tool only returns the presigned URL — you must PUT the raw file bytes to it yourself (no Authorization header; send x-amz-checksum-sha256 set to the base64 of the file's raw SHA-256 digest, or the upload answers 403 SignatureDoesNotMatch). No MCP tool uploads notification attachments, so this PUT is always yours.",
   inputSchema,
   outputSchema: zNotificationCreateUploadUrlResponse,
   annotations: {

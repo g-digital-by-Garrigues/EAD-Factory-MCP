@@ -13,6 +13,11 @@
 // Which of the two the real gateway sends, and whether the 307 carries a JSON body as well as
 // a Location, is on story 21-06's live-run checklist.
 //
+// No REST mark, so the tool is not an operation of the n8n node: the node would follow the 307 the
+// same way, and the generated version's mark went away with this override. The node had the
+// operation up to EAD Factory 1.4.0; Distribution records it as retired (Suite-GoCertius-MCP-
+// Generator#131/#133). Bringing it back needs the node to treat the 307 first, not just a mark.
+//
 // The description is kept word-for-word identical to the `descriptions-overrides.ts` entry:
 // that one feeds `.distribution.yaml`, this one the MCP client, and they must not tell two
 // different stories (the 20-05 divergence).
