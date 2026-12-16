@@ -1,4 +1,4 @@
-// EAD Factory credential for n8n — @g-digital/n8n-nodes-ead-factory 1.5.1. Generated file: do not edit by hand.
+// EAD Factory credential for n8n — @g-digital/n8n-nodes-ead-factory 1.6.0. Generated file: do not edit by hand.
 // Architecture: REST-direct (Epic 12 ADR 0008). Token: fetched by the node for
 // session/token auth; for the OAuth2 service-account style, n8n's oAuth2Api acquires it.
 
@@ -14,7 +14,7 @@ export class EadFactoryOAuth2Api implements ICredentialType {
   extends = ['oAuth2Api'];
   displayName = 'EAD Factory OAuth2 API';
 
-  icon = 'file:icon.svg' as const;
+  icon = { light: 'file:icon.svg', dark: 'file:icon.dark.svg' } as const;
   documentationUrl = 'https://github.com/g-digital-by-Garrigues/n8n-nodes-ead-factory#credentials';
 
   properties: INodeProperties[] = [
