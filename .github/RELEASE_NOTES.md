@@ -1,62 +1,32 @@
-# EAD Factory MCP v1.6.0
+# EAD Factory MCP v1.6.1
 
-The n8n connector can now send a certified notice as a step of its own. **For the MCP
-server there is nothing to do**: the same 65 tools, the same variables, the same Docker
-image and commands.
+A maintenance release. **Nothing to do**: the same 65 tools, the same variables, the same
+Docker image and commands. The n8n connector does not change.
 
 ## Changed in the MCP server
 
-**The upload instructions say what the platform requires.** Seven tools return a
-presigned URL that you upload a file to yourself: `evidence_group_evidence_register`,
-`evidence_group_evidence_upload_url_create`, `generate_evidence`,
-`evidence_upload_url_create`, `add_document_to_signature_request`,
-`notification_document_add` and `notification_document_upload_url_create`. Their
-descriptions used to say that only the server's composite tools send a checksum header.
-They now say that the PUT must carry `x-amz-checksum-sha256`, set to the base64 of the
-file's raw SHA-256 digest, or the upload answers 403 `SignatureDoesNotMatch`. The URL from
-`evidence_temp_file_upload_url_create` needs no checksum header, and its description now
-says so. The platform has always worked this way; only the texts change.
+**Over HTTP, cached results are kept per caller.** Two callers sending the same input to the
+same tool within its idempotency window (60 seconds for write tools, 24 hours for the replay
+of a long-running task) could get each other's result. One consequence: the replay of a
+long-running task now follows the caller's token, so a retry sent after the token was
+renewed starts a new task instead of returning the original one.
 
-**`notification_request_create` says that `language` and `data` are required.** Without
-`data` the platform answers 500 with no detail. `data.provider` names the channel (SMTP,
-NOTICEMAN, SMS, WFB, RCS) and `data` carries that channel's block: for SMTP, `data.smtp`
-with a `subject` and at least one `receiver`.
+**`/healthz` reports the real version.** Under the Docker image and `npx` it said `0.0.1`.
 
-**A stdio server no longer stays running after its client has gone.** Once it had run a
-task (`notification_request_send` or `evidence_create_sealed` as an MCP Task), a server
-started over stdio could stay alive for up to a day after its client closed the
-connection.
+**The README no longer lists Smithery**, which closed its publishing on 31 October 2026.
 
 ## Changed in the n8n connector
 
-**New operation: Notice Manager → NM Send Request.** It activates a notification request,
-and delivery starts to every recipient added to it. Until now a notice could only be sent
-when it was created, with `autosend: true`. Now you can create the request, add its
-documents and recipients over several steps, and then send it. The operation returns as
-soon as the platform accepts the request and does not wait for delivery: read the state
-of each notification with **NM Request Status**. Both node versions have it, so a node
-already in one of your workflows can use it too.
-
-**The upload descriptions say what to send.** The same correction as on the server: the
-PUT to the URL that an upload operation returns must carry `x-amz-checksum-sha256`, or it
-answers 403.
-
-**NM Create Request** says that `language` and `data` are required.
-
-**The actions list reads better.** When you add a node, the actions no longer start with
-"Em", "Sm" or "Nm": "Activate signature request" instead of "Sm activate signature
-request". The operations keep their names on the node (EM, SM, NM), and saved workflows
-are not affected.
-
-**No description sends you to something the connector does not have.** Several texts
-recommended a tool of the MCP server that is not an operation of the node; they now say
-what to do in n8n.
-
-**The icon follows n8n's light and dark themes.**
+Nothing: the same operations, fields and credential. Its version follows the server's.
 
 ## Upgrading the n8n connector
 
 <!-- N8N_UPGRADE -->
+### From 1.6.0
+
+**Nothing to do.** Same operations, same fields, same credential: nothing in the connector
+changed in this version.
+
 ### From 1.5.1
 
 **Nothing to do. The credential does not change**, and your workflows keep working as
