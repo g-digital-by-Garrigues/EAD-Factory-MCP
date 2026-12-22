@@ -229,7 +229,7 @@ sequenceDiagram
 - Almost every structural edit (documents, participants, coordinates, sequence, request `PATCH`/`DELETE`) is **DRAFT-only** (`409`/`422` otherwise). `POST .../{id}/draft` moves a request back to draft when its status allows (`409` if not).
 - ✅ `GET /signature-requests/{id}` returns a **single object** and `GET /signature-requests` returns `{ records, _metadata }`, although the contract declares both as arrays.
 - **Live requests:** `GET .../{id}/signatories/editables`, `.../validators/editables`, `.../observers/editables` (optionally `?emails=`) list participants that can still change — they answer `409` unless the request is `ACTIVE` or `PARTIALLY_SIGNED`. The matching bulk edit for live requests is `PATCH .../{id}/bulkedit/editable-participants` (deprecated). `PATCH .../{id}/bulkedit/v2` `{ "participants":[{ "where":{ email?, documentId?, sequence? }, "patch":[{ operation, path, value }] }] }` is the current version but answers `409` unless the request is `DRAFT`.
-- **Managing a live request:** `POST .../{id}/cancel` (200), `.../close` (200, manual close), `.../resend` (202, all participants), `.../documents/{doc}/signatories/{sig}/resend` (202, one signatory), `.../signatories/{sig}/validators/{validatorId}/resend` (202, one validator).
+- **Managing a live request:** `POST .../{id}/cancel` (200; its signatories are messaged that it was cancelled, *(platform behaviour)* also if it is a draft and they had never been invited), `.../close` (200, manual close), `.../resend` (202, all participants), `.../documents/{doc}/signatories/{sig}/resend` (202, one signatory), `.../signatories/{sig}/validators/{validatorId}/resend` (202, one validator).
 - **Did the notice reach the person?** `GET /signature-notifications?email=<participant>&status=PENDING` (both required; statuses `PENDING` `REVIEWED` `ANSWERED` `CANCELLED` `INFORMED`) searches notices by recipient email — check it before assuming someone is ignoring the request.
 - Bulk delete: `DELETE /bulk/signature-requests` `{ "requestId", "signatureRequestIds":[...] }` (see §2).
 - Never call `POST /api/v1/private/webhook/scasc` — it is a platform-internal inbound event route.
@@ -258,11 +258,11 @@ Don't confuse `download` with `signed/download`: both succeed, only the second c
 
 **`requestId` groups; `notificationId` is one recipient.** A request with three recipients produces three notifications, each with its own state history. Routes under `/notifications/requests/{requestId}` act on the group; routes under `/notifications/{notificationId}` act on one recipient. Mixing them up is the most common error.
 
-A request is **not sent when created**: it is born `DRAFT`, you complete it, then activate it.
+Create it with **`autosend: false`** and it is born `DRAFT`: you complete it, then activate it. ⚠️ With `autosend: true` it is sent as soon as it is created (or once its attachments are uploaded). *(platform behaviour)* Omitted, your account's default applies, and it may be to send.
 
 ```
 1. POST /api/v1/private/notifications/v2
-      { "language":"es_ES", "requestId"?:<uuid>, "content"?, "metadata"?,
+      { "language":"es_ES", "autosend":false, "requestId"?:<uuid>, "content"?, "metadata"?,
         "data":{ "provider":"SMTP", "smtp":{ "sender"?, "receiver":[...], "subject", "attachments"?, "externalAttachments"?, "template"?, "parameters"? } } }
                                    → 201 { "requestId", "notificationIds":[...], "uploadLinks":[ { url, expiration, filename, fileId } ] }
 2. (optional) POST /api/v1/private/notifications/requests/{requestId}/receivers
@@ -274,12 +274,12 @@ A request is **not sent when created**: it is born `DRAFT`, you complete it, the
 5. GET  /api/v1/private/notifications?requestId=<id>&page=0&size=50   → records[], each with states[] (latest registeredAt = current)
 ```
 
-There is **no** `POST /notifications` without `/v2`, and **no** `GET` for a request as such — follow a request with the search in step 5. Leave `autosend` unset for this build-then-activate flow.
+There is **no** `POST /notifications` without `/v2`, and **no** `GET` for a request as such — follow a request with the search in step 5. Always send `autosend: false` in this build-then-activate flow.
 
 | Channel (`data.provider` + block) | Recipients | Channel-specific fields |
 |---|---|---|
 | `SMTP` → `smtp` (email) | `receiver[]`: `{ address, name?, type?, phone?, metadata? }` | `sender { address, name, addressReplyTo }`, `subject` (required), `attachments[] { filename, hash, fileSize? }`, `externalAttachments[]`, `template`, `parameters` |
-| `NOTICEMAN` → `noticeman` (certified delivery) | same as SMTP; `type`: `TO` · `CC` · `BCC` | SMTP fields + `notificationType` (`ACCEPTED_OR_NOT` · `RECEIVED_AGREE` · `LONG_RESPONSE` · `NO_RESPONSE`), `scheduledAt`, `reminder` (hours, 24–720), `limitResponse` (0–720) |
+| `NOTICEMAN` → `noticeman` (certified delivery) | same as SMTP; `type`: `TO` · `CC` · `BCC` | SMTP fields, with **`sender.address` required** *(platform behaviour)* + `notificationType` (required: `ACCEPTED_OR_NOT` · `RECEIVED_AGREE` · `LONG_RESPONSE` · `NO_RESPONSE`), `scheduledAt`, `reminder` (hours, 24–720), `limitResponse` (0–720) |
 | `SMS` → `sms` | `receiverAddresses[]` | — |
 | `WFB` → `wfb` (WhatsApp for Business) | `receiverAddresses[]` | — |
 | `RCS` → `rcs` | `receiverAddresses[]` | `type` (`TEXT` · `TEMPLATE`), `templateId`, `templateAttributes`, `auxiliarySmsText`, `scheduleDate`, `priority` |

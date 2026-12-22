@@ -10,7 +10,7 @@ Dos modos de uso:
 ## Uso
 
 ```
-/create-notification-request <asunto> <contenido> --to "email:Nombre" [--to "email2:Nombre2" ...] [--provider SMTP|NOTICEMAN|NOTICEMAN_AND_WHATSAPP] [--send]
+/create-notification-request <asunto> <contenido> --to "email:Nombre" [--to "email2:Nombre2" ...] [--provider SMTP|NOTICEMAN|NOTICEMAN_AND_WHATSAPP] [--from "email:Nombre"] [--send]
 ```
 
 **Ejemplos:**
@@ -19,7 +19,7 @@ Dos modos de uso:
 /create-notification-request "Contrato pendiente de revisión" "<p>Adjuntamos el contrato para su revisión.</p>"
 
 # Modo rápido
-/create-notification-request "Aviso de vencimiento" "<p>Su póliza vence el 15 de julio.</p>" --to "ana@cliente.com:Ana Pérez" --provider NOTICEMAN --send
+/create-notification-request "Aviso de vencimiento" "<p>Su póliza vence el 15 de julio.</p>" --to "ana@cliente.com:Ana Pérez" --provider NOTICEMAN --from "avisos@example.com:Example SL" --send
 ```
 
 ## Instrucciones
@@ -35,9 +35,10 @@ Extrae del string de argumentos:
 - `content`: segundo argumento posicional (el contenido, HTML permitido: `<p>`, `<strong>`, `<em>`, `<ul>/<li>`, `<ol>/<li>` únicamente)
 - `receivers`: uno o más `--to "email:Nombre"` (puede repetirse)
 - `provider`: valor de `--provider` si existe (`SMTP` / `NOTICEMAN` / `NOTICEMAN_AND_WHATSAPP`)
+- `sender`: valor de `--from "email:Nombre"` si existe (el remitente)
 - `sendNow`: `true` si aparece el flag `--send`
 
-**Modo rápido**: si están presentes `subject`, `content`, al menos un `--to` Y `--provider` → salta al PASO 3.
+**Modo rápido**: si están presentes `subject`, `content`, al menos un `--to` Y `--provider` (y también `--from` si el canal no es `SMTP`) → salta al PASO 3.
 
 **Modo guiado**: si falta cualquiera de los anteriores → ejecuta el flujo interactivo (PASO 1 y PASO 2).
 
@@ -65,7 +66,15 @@ Haz las preguntas **de una en una**, esperando respuesta del usuario antes de pa
 > **2. NOTICEMAN** — canal certificado propio (entrega electrónica cualificada)
 > **3. NOTICEMAN + WhatsApp** — canal certificado más copia por WhatsApp
 
-**2c. Enviar ahora** (solo si no se pasó `--send`):
+**2c. Remitente** (solo si el canal es `NOTICEMAN` o `NOTICEMAN_AND_WHATSAPP` y no se pasó `--from`; el canal certificado lo exige):
+
+> ¿Quién figura como remitente? Indica `email:Nombre`.
+
+**2d. Teléfonos** (solo si el canal es `NOTICEMAN_AND_WHATSAPP`):
+
+> ¿Qué teléfono tiene cada receptor, con prefijo internacional? La copia por WhatsApp se envía a ese número.
+
+**2e. Enviar ahora** (solo si no se pasó `--send`):
 
 > ¿Quieres enviarla ahora, o dejarla en borrador para revisarla antes?
 > (sí = enviar ahora / no = dejar en borrador)
@@ -82,6 +91,7 @@ Antes de ejecutar, muestra siempre este resumen y pide confirmación:
 ✉️  Asunto:      <subject>
 👥 Receptores:  <lista "Nombre <email>", uno por línea>
 📡 Canal:       <provider>
+🏢 Remitente:   <sender, o "el de la cuenta" si el canal es SMTP y no se indicó>
 📤 Envío:       <"Inmediato" o "Guardar como borrador">
 ────────────────────────────────────
 ¿Procedemos? (sí/no)
@@ -97,17 +107,38 @@ Si el usuario responde **no** → cancela:
 ### PASO 4 — Crear la solicitud
 
 Llama a `notification_request_create` con:
-- `subject`: asunto confirmado
 - `content`: contenido HTML validado en PASO 1
 - `language`: `"es_ES"` (o `"en_GB"` si el usuario escribió en inglés)
+- `autosend`: siempre `false`. Se envía en el PASO 6, y solo si el usuario lo ha pedido; si no lo indicas se aplica el valor por defecto de la cuenta, que puede ser enviar en el momento
+
+- `data`: el canal y sus datos. Aquí van el asunto y **todos** los receptores; sin `data` la plataforma responde un error 500 sin detalle
+
+Con `SMTP` (`sender` solo si el usuario lo indicó):
+
+```json
+{ "provider": "SMTP",
+  "smtp": { "subject": "<asunto>", "receiver": [{ "address": "<email>", "name": "<nombre>" }] } }
+```
+
+Con `NOTICEMAN` o `NOTICEMAN_AND_WHATSAPP` (el bloque se llama `noticeman` en los dos casos; `sender` y `notificationType` son obligatorios):
+
+```json
+{ "provider": "NOTICEMAN",
+  "noticeman": { "sender": { "address": "<email>", "name": "<nombre>" },
+                 "subject": "<asunto>",
+                 "notificationType": "NO_RESPONSE",
+                 "receiver": [{ "address": "<email>", "name": "<nombre>", "type": "TO" }] } }
+```
+
+Usa `NO_RESPONSE` salvo que el usuario pida que el destinatario responda (`ACCEPTED_OR_NOT`, `RECEIVED_AGREE` o `LONG_RESPONSE`). Con `NOTICEMAN_AND_WHATSAPP`, añade `phone` a cada receptor.
 
 Guarda el `requestId` devuelto — lo necesitas en todos los pasos siguientes.
 
 ---
 
-### PASO 5 — Añadir receptores
+### PASO 5 — Añadir más receptores (solo si el usuario añade alguno después de crearla)
 
-Para cada receptor de la lista, llama a `notification_receiver_add` con:
+Los receptores del PASO 4 ya están en la solicitud: no los repitas aquí. Para los nuevos, llama a `notification_receiver_add` con:
 - `requestId`: el de PASO 4
 - `receivers`: un array con un objeto por receptor, cada uno con `provider` (el canal elegido en PASO 2b) y los campos que ese canal requiera (`address`/`name`, y `type` si el canal es `NOTICEMAN`)
 

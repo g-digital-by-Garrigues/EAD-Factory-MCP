@@ -18,7 +18,7 @@ const inputSchema = applyFieldGlosses(rawInputSchema, {"caseFileId":"MANDATORY. 
 
 export const notification_receiver_add = defineTool({
   name: "notification_receiver_add",
-  description: "Adds one or more receivers to a draft notification request — each receiver becomes its own per-channel notification under the shared requestId (there is no separate receiverId; track receivers by the notificationIds this call returns). Use once per batch of receivers before calling notification_request_send. Requires: notification_request_create → requestId. Each receiver's shape depends on its `provider` (SMTP/SMS/NOTICEMAN/WFB) — see the schema for the fields each variant needs. Notification delivery provider: SMTP = Email delivery. SMS = SMS text message delivery. NOTICEMAN = EAD Factory's own certified notification channel (qualified electronic delivery). NOTICEMAN_AND_WHATSAPP = Certified channel plus a WhatsApp copy. NOTICEMAN_AND_WHATSAPP_AND_RCS = Certified channel plus WhatsApp and RCS copies. NOTICEMAN_AND_RCS = Certified channel plus an RCS (Rich Communication Services) copy. WFB = WhatsApp Business messaging, uncertified (no Noticeman qualified channel). RCS = RCS (Rich Communication Services) messaging only, uncertified.",
+  description: "Adds one or more receivers to a draft notification request — each receiver becomes its own per-channel notification under the shared requestId (there is no separate receiverId; track receivers by the notificationIds this call returns). Use once per batch of receivers before calling notification_request_send; if the request was created with `autosend: true`, they are messaged without that call. Requires: notification_request_create → requestId. Each receiver's shape depends on its `provider` (SMTP/SMS/NOTICEMAN/WFB) — see the schema for the fields each variant needs. Notification delivery provider: SMTP = Email delivery. SMS = SMS text message delivery. NOTICEMAN = EAD Factory's own certified notification channel (qualified electronic delivery). NOTICEMAN_AND_WHATSAPP = Certified channel plus a WhatsApp copy. NOTICEMAN_AND_WHATSAPP_AND_RCS = Certified channel plus WhatsApp and RCS copies. NOTICEMAN_AND_RCS = Certified channel plus an RCS (Rich Communication Services) copy. WFB = WhatsApp Business messaging, uncertified (no Noticeman qualified channel). RCS = RCS (Rich Communication Services) messaging only, uncertified.",
   inputSchema,
   outputSchema: zNotificationAddReceiversResponse,
   annotations: {
@@ -26,7 +26,7 @@ export const notification_receiver_add = defineTool({
     readOnlyHint: false,
     destructiveHint: false,
     idempotentHint: false,
-    openWorldHint: false,
+    openWorldHint: true,
   },
   pollable: false,
   idempotencyWindowSeconds: 60,

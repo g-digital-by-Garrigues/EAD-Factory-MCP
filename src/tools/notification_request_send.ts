@@ -40,7 +40,12 @@ import { z } from "zod";
 import { createClient, createConfig } from "../api/client/index.js";
 import { notificationActivateNotificationRequest, notificationSearch } from "../api/sdk.gen.js";
 import { zNotificationActivateNotificationRequestPath } from "../api/zod.gen.js";
-import { applyFieldGlosses, defineTool } from "../core/index.js";
+import {
+  acceptedOperationPolling,
+  applyFieldGlosses,
+  defineTool,
+  upstreamFromSdkResponse,
+} from "../core/index.js";
 
 const inputSchema = applyFieldGlosses(
   z.object({ ...zNotificationActivateNotificationRequestPath.shape }),
@@ -74,7 +79,7 @@ export const notification_request_send = defineTool({
     readOnlyHint: false,
     destructiveHint: false,
     idempotentHint: false,
-    openWorldHint: false,
+    openWorldHint: true,
   },
   pollable: true,
   taskSupport: "optional",
@@ -111,10 +116,12 @@ export const notification_request_send = defineTool({
   },
   pollForCompletion(_input, ctx, kickoffResult) {
     const { requestId } = kickoffResult as { requestId: string };
-    return {
+    return acceptedOperationPolling({
       intervalMs: 5000,
       maxAttempts: 20,
-      async checkStatus() {
+      duration: "about 100 seconds",
+      whereToRead: `Notification request ${requestId} was activated and its delivery carries on: read it with notification_request_status. Do not call notification_request_send again.`,
+      check: async () => {
         const token = ctx.auth?.token ?? "";
         const sdkClient = createClient(
           createConfig({
@@ -132,12 +139,15 @@ export const notification_request_send = defineTool({
           query: { requestId },
         });
         if (response.error !== undefined) {
-          return { status: "failed", error: JSON.stringify(response.error) };
+          throw upstreamFromSdkResponse(response, "notification_request_status");
         }
 
         const records =
-          (response.data as { records?: { id?: string; states?: { state?: string }[] }[] })
-            .records ?? [];
+          (
+            response.data as
+              | { records?: { id?: string; states?: { state?: string }[] }[] }
+              | undefined
+          )?.records ?? [];
         if (records.length === 0) {
           return { status: "pending" };
         }
@@ -165,6 +175,6 @@ export const notification_request_send = defineTool({
           },
         };
       },
-    };
+    });
   },
 });

@@ -2,6 +2,9 @@
 
 import * as z from 'zod';
 
+// Date-times may leave the seconds out, as every published version accepts (zod 4.6 would refuse them).
+export const dateTime = { pattern: /^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$/ } as object;
+
 /**
  * Bulk delete case file request
  */
@@ -47,7 +50,7 @@ export const zEvidenceCloseEvidenceGroupRequestModel = z.object({
 
 export const zEvidenceRegisterEvidenceResponseModel = z.object({
     url: z.string().optional(),
-    expiration: z.iso.datetime().optional()
+    expiration: z.iso.datetime(dateTime).optional()
 });
 
 export const zEvidenceNewUploadUrlRequestModel = z.object({
@@ -56,12 +59,12 @@ export const zEvidenceNewUploadUrlRequestModel = z.object({
 
 export const zEvidenceUploadUrlTemporaryFileHttpResponseModel = z.object({
     url: z.string().optional(),
-    expiration: z.iso.datetime().optional()
+    expiration: z.iso.datetime(dateTime).optional()
 });
 
 export const zEvidenceUploadLinkOutputModel = z.object({
     url: z.string().optional(),
-    expiration: z.iso.datetime().optional()
+    expiration: z.iso.datetime(dateTime).optional()
 });
 
 /**
@@ -149,7 +152,7 @@ export const zSignatureDocumentSignatureStatus = z.enum([
 export const zSignatureAddDocumentViewModel = z.object({
     id: z.uuid().optional(),
     url: z.string().optional(),
-    expiration: z.iso.datetime().optional()
+    expiration: z.iso.datetime(dateTime).optional()
 });
 
 export const zSignatureDocumentMultipartViewModel = z.object({
@@ -160,7 +163,7 @@ export const zSignatureDocumentMultipartViewModel = z.object({
 
 export const zSignatureFileDocumentSignedDownloadUrlViewModel = z.object({
     url: z.string().optional(),
-    expiration: z.iso.datetime().optional()
+    expiration: z.iso.datetime(dateTime).optional()
 });
 
 /**
@@ -168,7 +171,7 @@ export const zSignatureFileDocumentSignedDownloadUrlViewModel = z.object({
  */
 export const zSignatureGetUploadUrlViewModel = z.object({
     url: z.string().optional(),
-    expiration: z.iso.datetime().optional()
+    expiration: z.iso.datetime(dateTime).optional()
 });
 
 export const zSignatureUpdateDocumentSequenceRequestModel = z.object({
@@ -181,7 +184,7 @@ export const zSignatureUpdateSignatorySequenceRequestModel = z.object({
 
 export const zSignatureUploadLinkOutputModel = z.object({
     url: z.string().optional(),
-    expiration: z.iso.datetime().optional()
+    expiration: z.iso.datetime(dateTime).optional()
 });
 
 /**
@@ -304,7 +307,7 @@ export const zNotificationUploadNotificationAttachmentModel = z.object({
 
 export const zNotificationUploadNotificationAttachmentUrlViewModel = z.object({
     url: z.string().optional(),
-    expiration: z.iso.datetime().optional()
+    expiration: z.iso.datetime(dateTime).optional()
 });
 
 /**
@@ -322,8 +325,8 @@ export const zEvidenceSearchCaseFileRequestModel = z.object({
     category: z.array(z.string()).nullish(),
     owner: z.array(z.string()).nullish(),
     status: zEvidenceCaseFileStatus3.nullish(),
-    createdFrom: z.iso.datetime().nullish(),
-    createdUntil: z.iso.datetime().nullish(),
+    createdFrom: z.iso.datetime(dateTime).nullish(),
+    createdUntil: z.iso.datetime(dateTime).nullish(),
     metadata: z.record(z.string(), z.string()).and(z.unknown()).nullish(),
     page: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullish(),
     size: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullish(),
@@ -348,8 +351,8 @@ export const zEvidenceGetCaseFileViewModel = z.object({
     metadata: z.record(z.string(), z.string()).and(z.unknown()).optional(),
     groups: z.string().optional(),
     title: z.string().optional(),
-    createdAt: z.iso.datetime().optional(),
-    updatedAt: z.iso.datetime().optional()
+    createdAt: z.iso.datetime(dateTime).optional(),
+    updatedAt: z.iso.datetime(dateTime).optional()
 });
 
 /**
@@ -390,8 +393,8 @@ export const zEvidenceEvidenceGroupSearch = z.object({
     type: zEvidenceGroupType.nullish(),
     createdBy: z.string().nullish(),
     metadata: z.record(z.string(), z.string()).and(z.unknown()).nullish(),
-    createdFrom: z.iso.datetime().nullish(),
-    createdUntil: z.iso.datetime().nullish(),
+    createdFrom: z.iso.datetime(dateTime).nullish(),
+    createdUntil: z.iso.datetime(dateTime).nullish(),
     page: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullish(),
     size: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullish(),
     sort: z.enum(['name, createdAt']).optional()
@@ -419,7 +422,7 @@ export const zEvidenceEvidenceGroupViewModel = z.object({
     type: z.string().optional(),
     status: zEvidenceEvidenceGroupStatus.optional(),
     description: z.string().optional(),
-    createdAt: z.iso.datetime().optional(),
+    createdAt: z.iso.datetime(dateTime).optional(),
     createdBy: z.string().optional(),
     evidences: zEvidenceEvidencesCountViewModel.optional(),
     discarded: z.boolean().optional(),
@@ -447,7 +450,7 @@ export const zEvidenceRegisterEvidenceRequestModel = z.object({
     createdBy: z.string().max(50).optional(),
     title: z.string().optional(),
     type: z.string().optional(),
-    capturedAt: z.iso.datetime(),
+    capturedAt: z.iso.datetime(dateTime),
     custodyType: zEvidenceCustodyType,
     fileName: z.string().optional(),
     fileSize: z.int().optional(),
@@ -457,7 +460,7 @@ export const zEvidenceRegisterEvidenceRequestModel = z.object({
     }).and(z.unknown()),
     requiredTestimonyProviders: z.array(z.string()),
     metadata: z.record(z.string(), z.string()).and(z.unknown()).optional(),
-    deletionDate: z.iso.datetime().nullish(),
+    deletionDate: z.iso.datetime(dateTime).nullish(),
     deletionType: zEvidenceEvidenceDeletionType.nullish()
 });
 
@@ -485,7 +488,7 @@ export const zEvidenceDownloadUrlModel1 = z.object({
     id: z.uuid().optional(),
     type: zEvidenceObjectType1.optional(),
     url: z.string().optional(),
-    expiration: z.iso.datetime().optional()
+    expiration: z.iso.datetime(dateTime).optional()
 });
 
 /**
@@ -502,7 +505,7 @@ export const zEvidenceAssignRelationshipRequestModel = z.object({
  * Date from which the evidence will be scheduled for deletion. Set to null to cancel scheduled deletion.
  */
 export const zEvidencePatchFieldZonedDateTime = z.object({
-    value: z.iso.datetime().optional(),
+    value: z.iso.datetime(dateTime).optional(),
     provided: z.boolean().optional()
 });
 
@@ -533,7 +536,7 @@ export const zEvidenceDownloadUrlModel = z.object({
     id: z.uuid().optional(),
     type: zEvidenceObjectType.optional(),
     url: z.string().optional(),
-    expiration: z.iso.datetime().optional()
+    expiration: z.iso.datetime(dateTime).optional()
 });
 
 /**
@@ -559,7 +562,7 @@ export const zEvidenceSearchEvidenceGroupViewModel = z.object({
     status: zEvidenceEvidenceGroupStatus.optional(),
     createdBy: z.string().optional(),
     discarded: z.boolean().optional(),
-    createdAt: z.iso.datetime().optional(),
+    createdAt: z.iso.datetime(dateTime).optional(),
     metadata: z.record(z.string(), z.string()).optional(),
     evidences: zEvidenceEvidencesCountViewModel.optional()
 });
@@ -586,8 +589,8 @@ export const zEvidenceSearchEvidenceRequestModel = z.object({
     fileName: z.string().nullish(),
     fileSize: z.int().nullish(),
     metadata: z.record(z.string(), z.string()).and(z.unknown()).nullish(),
-    capturedFrom: z.iso.datetime().nullish(),
-    capturedUntil: z.iso.datetime().nullish(),
+    capturedFrom: z.iso.datetime(dateTime).nullish(),
+    capturedUntil: z.iso.datetime(dateTime).nullish(),
     collectionMetadata: z.boolean().nullish(),
     page: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullish(),
     size: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullish(),
@@ -622,7 +625,7 @@ export const zEvidenceUploadUrlTemporaryFileHttpRequestModel = z.object({
     evidenceId: z.uuid(),
     createdBy: z.string(),
     title: z.string(),
-    capturedAt: z.iso.datetime(),
+    capturedAt: z.iso.datetime(dateTime),
     fileName: z.string(),
     testimony: z.record(z.string(), zEvidenceTestimonyDataQueryModel),
     requiredTestimonyProviders: z.array(z.string()).optional(),
@@ -634,7 +637,7 @@ export const zEvidenceStartMultipartUploadRequestModel = z.object({
     evidenceGroupId: z.uuid().optional(),
     createdBy: z.string(),
     title: z.string().min(1),
-    capturedAt: z.iso.datetime(),
+    capturedAt: z.iso.datetime(dateTime),
     testimony: z.record(z.string(), zEvidenceTestimonyDataQueryModel),
     requiredTestimonyProviders: z.array(z.string()).optional(),
     metadata: z.record(z.string(), z.string()).optional()
@@ -709,7 +712,7 @@ export const zSignatureAbstractSetDownloadUrlViewModel = zSignatureAbstractColle
  */
 export const zSignatureCloseConfigViewModel = z.object({
     condition: zSignatureCloseConditionViewModel.optional(),
-    date: z.iso.datetime().optional()
+    date: z.iso.datetime(dateTime).optional()
 });
 
 export const zSignatureWebhookUriViewModel = z.object({
@@ -727,7 +730,7 @@ export const zSignatureSignatureRequestViewModel1 = z.object({
     cancellationReason: zSignatureCancellationReason.optional(),
     createdBy: z.string().optional(),
     senderName: z.string().optional(),
-    createdAt: z.iso.datetime().optional(),
+    createdAt: z.iso.datetime(dateTime).optional(),
     uniqueValidator: z.boolean().optional(),
     closeConfig: zSignatureCloseConfigViewModel.optional(),
     webhookUris: z.array(zSignatureWebhookUriViewModel).optional()
@@ -758,7 +761,7 @@ export const zSignatureAddDocumentRequestModel = z.object({
     title: z.string().min(1),
     description: z.string().optional(),
     hash: z.string().min(1).regex(/^([a-f0-9]{64})$/),
-    signatureDeadline: z.iso.datetime().optional(),
+    signatureDeadline: z.iso.datetime(dateTime).optional(),
     provider: zSignatureSigningConfigurationSigningProvider.optional(),
     signatureType: zSignatureSigningObjectConfigurationSigningTypes,
     evidenceId: z.uuid().optional(),
@@ -776,7 +779,7 @@ export const zSignatureAddDocumentRequestModel = z.object({
 export const zSignatureParticipantNotificationViewModel = z.object({
     id: z.string().optional(),
     status: z.string().optional(),
-    createdAt: z.iso.datetime().optional()
+    createdAt: z.iso.datetime(dateTime).optional()
 });
 
 /**
@@ -842,7 +845,7 @@ export const zNotificationAddRequestAttachmentRequestModel = z.object({
 
 export const zNotificationUploadRequestAttachmentLinkModel = z.object({
     url: z.string().optional(),
-    expiration: z.iso.datetime().optional(),
+    expiration: z.iso.datetime(dateTime).optional(),
     fileId: z.uuid().optional()
 });
 
@@ -857,7 +860,7 @@ export const zNotificationAddRequestAttachmentViewModel = z.object({
 
 export const zNotificationUploadAttachmentLinkModel = z.object({
     url: z.string().optional(),
-    expiration: z.iso.datetime().optional(),
+    expiration: z.iso.datetime(dateTime).optional(),
     filename: z.string().optional(),
     fileId: z.uuid().optional()
 });
@@ -930,7 +933,7 @@ export const zEvidenceSearchCaseFileViewModel = z.object({
     category: z.string().optional(),
     owner: z.string().optional(),
     status: zEvidenceCaseFileStatus1.and(z.string()).optional(),
-    createdAt: z.iso.datetime().optional(),
+    createdAt: z.iso.datetime(dateTime).optional(),
     metadata: z.record(z.string(), z.string()).and(z.unknown()).optional()
 });
 
@@ -945,7 +948,7 @@ export const zEvidenceSearchCaseFileCollectionViewModel = zEvidenceBaseCollectio
 
 export const zEvidenceTspTimestampViewModel = z.object({
     token: z.string().optional(),
-    timestampedAt: z.iso.datetime().optional()
+    timestampedAt: z.iso.datetime(dateTime).optional()
 });
 
 export const zEvidenceDltTimestampViewModel = z.object({
@@ -953,7 +956,7 @@ export const zEvidenceDltTimestampViewModel = z.object({
     transactionHash: z.string().optional(),
     network: z.string().optional(),
     blockExplorerLink: z.string().optional(),
-    timestampedAt: z.iso.datetime().optional()
+    timestampedAt: z.iso.datetime(dateTime).optional()
 });
 
 /**
@@ -971,7 +974,7 @@ export const zEvidenceGetEvidenceViewModel = z.object({
     title: z.string().optional(),
     custodyType: z.string().optional(),
     status: zEvidenceGetEvidenceStatusViewModel.optional(),
-    capturedAt: z.iso.datetime().optional(),
+    capturedAt: z.iso.datetime(dateTime).optional(),
     fileName: z.string().optional(),
     fileSize: z.int().optional(),
     hash: z.string().optional(),
@@ -1003,7 +1006,7 @@ export const zEvidenceSearchEvidenceViewModel = z.object({
     fileSize: z.int().optional(),
     custodyType: z.string().optional(),
     createdBy: z.string().optional(),
-    capturedAt: z.iso.datetime().optional(),
+    capturedAt: z.iso.datetime(dateTime).optional(),
     fileName: z.string().optional(),
     status: zEvidenceGetEvidenceStatusViewModel.optional(),
     timestamps: zEvidenceGetEvidenceTimestampsViewModel.optional(),
@@ -1037,20 +1040,20 @@ export const zSignatureCloseCondition = z.enum(['ALL_REQUIRED', 'PARTIAL_ALLOWED
 
 export const zSignatureCloseConfig = z.object({
     condition: zSignatureCloseCondition.optional(),
-    date: z.iso.datetime().optional()
+    date: z.iso.datetime(dateTime).optional()
 });
 
 /**
  * Close configuration for updating a Signature Request
  */
 export const zSignatureUpdateCloseConfigModel = z.object({
-    date: z.iso.datetime().optional(),
+    date: z.iso.datetime(dateTime).optional(),
     condition: zSignatureCloseCondition.optional()
 });
 
 export const zSignatureBaseEntity = z.object({
-    createdAt: z.iso.datetime().optional(),
-    updatedAt: z.iso.datetime().optional()
+    createdAt: z.iso.datetime(dateTime).optional(),
+    updatedAt: z.iso.datetime(dateTime).optional()
 });
 
 export const zSignatureSignatureRequestStatusType = z.enum([
@@ -1070,7 +1073,7 @@ export const zSignatureSignatureRequestStatusType = z.enum([
 
 export const zSignatureSignatureRequestStatusViewModel = z.object({
     signatureRequestId: z.uuid().optional(),
-    registeredAt: z.iso.datetime().optional(),
+    registeredAt: z.iso.datetime(dateTime).optional(),
     status: zSignatureSignatureRequestStatusType.optional()
 });
 
@@ -1123,7 +1126,7 @@ export const zSignatureLegalEntitySignerViewModel = z.object({
     taxId: z.string().optional(),
     roleType: z.string().optional(),
     status: z.string().optional(),
-    signedAt: z.iso.datetime().optional(),
+    signedAt: z.iso.datetime(dateTime).optional(),
     metadata: z.record(z.string(), z.string()).optional(),
     coordinates: z.array(zSignatureCoordinatesViewModel).optional()
 });
@@ -1165,7 +1168,7 @@ export const zSignatureSignatoryViewModel = z.object({
     phone: z.string().optional(),
     signatureStatus: zSignatureDocumentSignatureStatus.optional(),
     coordinates: z.array(zSignatureSignatoryCoordinatesViewModel).optional(),
-    registeredAt: z.iso.datetime().optional(),
+    registeredAt: z.iso.datetime(dateTime).optional(),
     signatures: z.array(z.lazy((): any => zSignatureSignatoryViewModel)).optional(),
     sequence: z.int().optional(),
     uniqueValidator: z.boolean().optional(),
@@ -1183,7 +1186,7 @@ export const zSignatureGetDocumentsViewModel = z.object({
     filename: z.string().optional(),
     title: z.string().optional(),
     description: z.string().optional(),
-    signatureDeadline: z.iso.datetime().optional(),
+    signatureDeadline: z.iso.datetime(dateTime).optional(),
     provider: zSignatureDocumentSignatureProvider.optional(),
     signatureType: zSignatureDocumentSignatureType.optional(),
     status: zSignatureDocumentSignatureStatus.optional(),
@@ -1282,7 +1285,7 @@ export const zNotificationNotificationStateTypeViewModel = z.enum([
  * Notification detail response
  */
 export const zNotificationNotificationStateViewModel = z.object({
-    registeredAt: z.iso.datetime().optional(),
+    registeredAt: z.iso.datetime(dateTime).optional(),
     type: zNotificationNotificationStateTypeViewModel.optional()
 });
 
@@ -1310,7 +1313,7 @@ export const zNotificationNotificationAttachmentViewModel = z.object({
     fileType: zNotificationFileTypeViewModel.optional(),
     attachmentStatus: zNotificationNotificationAttachmentStatusViewModel.optional(),
     fileSize: z.int().optional(),
-    reviewedAt: z.iso.datetime().optional()
+    reviewedAt: z.iso.datetime(dateTime).optional()
 });
 
 /**
@@ -1330,7 +1333,7 @@ export const zNotificationNotificationDetailViewModel = z.object({
     type: zNotificationNotificationTypeViewModel.optional(),
     phone: z.string().optional(),
     reminderHours: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
-    scheduledAt: z.iso.datetime().optional(),
+    scheduledAt: z.iso.datetime(dateTime).optional(),
     limitResponse: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
     notificationAttachments: z.array(zNotificationNotificationAttachmentViewModel).optional(),
     metadata: z.record(z.string(), z.string()).optional(),
@@ -1379,8 +1382,8 @@ export const zEvidenceGroupRequestModel = z.object({
     name: z.string().min(1),
     description: z.string(),
     type: z.string().min(1),
-    capturedFrom: z.iso.datetime(),
-    capturedUntil: z.iso.datetime(),
+    capturedFrom: z.iso.datetime(dateTime),
+    capturedUntil: z.iso.datetime(dateTime),
     evidences: z.array(zEvidenceEvidenceRequestModel).min(1),
     metadata: z.record(z.string(), z.string()).and(z.unknown()).optional()
 });
@@ -1415,7 +1418,7 @@ export const zEvidenceCaseFileReportRequestModel = z.object({
     data: zEvidenceDataRequestModel.optional(),
     additionalData: z.record(z.string(), z.unknown()).and(z.unknown()).optional(),
     metadata: z.record(z.string(), z.string()).and(z.unknown()).optional(),
-    deletionDate: z.iso.datetime().optional(),
+    deletionDate: z.iso.datetime(dateTime).optional(),
     ignoreNotCompletedEvidences: z.boolean().optional()
 });
 
@@ -1492,7 +1495,7 @@ export const zSignatureUpdateSignatureRequestsRequestModel = zSignatureBulkPatch
 
 export const zSignatureTspTimestampViewModel = z.object({
     token: z.string().optional(),
-    timestampedAt: z.iso.datetime().optional()
+    timestampedAt: z.iso.datetime(dateTime).optional()
 });
 
 export const zSignatureDltTimestampViewModel = z.object({
@@ -1500,7 +1503,7 @@ export const zSignatureDltTimestampViewModel = z.object({
     transactionHash: z.string().optional(),
     network: z.string().optional(),
     blockExplorerLink: z.string().optional(),
-    timestampedAt: z.iso.datetime().optional()
+    timestampedAt: z.iso.datetime(dateTime).optional()
 });
 
 export const zSignatureGetEvidenceTimestampsViewModel = z.object({
@@ -1512,7 +1515,7 @@ export const zSignatureGetEvidenceViewModel = z.object({
     evidenceId: z.uuid().optional(),
     title: z.string().optional(),
     status: zSignatureGetEvidenceStatusViewModel.optional(),
-    capturedAt: z.iso.datetime().optional(),
+    capturedAt: z.iso.datetime(dateTime).optional(),
     fileName: z.string().optional(),
     fileSize: z.int().optional(),
     hash: z.string().optional(),
@@ -1527,7 +1530,7 @@ export const zSignatureDocumentDetailViewModel = z.object({
     title: z.string().optional(),
     mimeType: z.string().optional(),
     description: z.string().optional(),
-    signatureDeadline: z.iso.datetime().optional(),
+    signatureDeadline: z.iso.datetime(dateTime).optional(),
     provider: zSignatureDocumentSignatureProvider.optional(),
     signatureType: zSignatureDocumentSignatureType.optional(),
     status: zSignatureDocumentSignatureStatus.optional(),
@@ -1561,7 +1564,7 @@ export const zSignatureSignatureRequestDetailViewModel = z.object({
     senderAddress: z.string().optional(),
     notifications: z.boolean().optional(),
     documents: z.array(zSignatureDocumentDetailViewModel).optional(),
-    createdAt: z.iso.datetime().optional(),
+    createdAt: z.iso.datetime(dateTime).optional(),
     language: z.string().optional(),
     statusHistory: z.array(zSignatureSignatureRequestStatusViewModel).optional(),
     signatureRequestBody: z.array(zSignatureSignatureRequestBodyModel).optional(),
@@ -1618,7 +1621,7 @@ export const zNotificationNotificationAttachment = z.object({
     hash: z.string().optional(),
     fileType: zNotificationFileTypeModel.optional(),
     attachmentStatus: zNotificationNotificationAttachmentStatus.optional(),
-    reviewedAt: z.iso.datetime().optional(),
+    reviewedAt: z.iso.datetime(dateTime).optional(),
     mimeType: z.string().optional(),
     fileSize: z.int().optional()
 });
@@ -1656,7 +1659,7 @@ export const zNotificationNotificationProviderType = z.enum([
 
 export const zNotificationNotificationState = z.object({
     notificationId: z.uuid().optional(),
-    registeredAt: z.iso.datetime().optional(),
+    registeredAt: z.iso.datetime(dateTime).optional(),
     state: zNotificationNotificationStateType.optional(),
     provider: zNotificationNotificationProviderType.optional()
 });
@@ -1678,7 +1681,7 @@ export const zNotificationNotification = z.object({
     states: z.array(zNotificationNotificationState).optional(),
     phone: z.string().optional(),
     reminderHours: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
-    scheduledAt: z.iso.datetime().optional(),
+    scheduledAt: z.iso.datetime(dateTime).optional(),
     limitResponse: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
     autosend: z.boolean().optional(),
     additionalText: z.string().optional(),
@@ -1714,7 +1717,7 @@ export const zNotificationNotificationType = z.enum([
 
 export const zNotificationUpdateNotificationNoticemanRequestModel = zNotificationUpdateNotificationSmtpRequestModel.and(z.object({
     notificationType: zNotificationNotificationType.optional(),
-    scheduledAt: z.iso.datetime().optional(),
+    scheduledAt: z.iso.datetime(dateTime).optional(),
     reminder: z.int().gte(24).lte(720).optional(),
     limitResponse: z.int().gte(0).lte(720).optional()
 }));
@@ -1788,7 +1791,7 @@ export const zNotificationRegisterNotificationRcsRequestModel = z.object({
     templateId: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
     templateAttributes: z.record(z.string(), z.string()).optional(),
     auxiliarySmsText: z.string().optional(),
-    scheduleDate: z.iso.datetime().optional(),
+    scheduleDate: z.iso.datetime(dateTime).optional(),
     priority: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional()
 });
 
@@ -1816,7 +1819,7 @@ export const zNotificationRegisterNotificationSmtpRequestModel = z.object({
 
 export const zNotificationRegisterNotificationNoticemanRequestModel = zNotificationRegisterNotificationSmtpRequestModel.and(z.object({
     notificationType: zNotificationNotificationType,
-    scheduledAt: z.iso.datetime().optional(),
+    scheduledAt: z.iso.datetime(dateTime).optional(),
     reminder: z.int().gte(24).lte(720).optional(),
     limitResponse: z.int().gte(0).lte(720).optional()
 }));

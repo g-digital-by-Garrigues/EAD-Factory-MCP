@@ -16,15 +16,15 @@ const inputSchema = applyFieldGlosses(rawInputSchema, {"caseFileId":"MANDATORY. 
 
 export const signature_request_cancel = defineTool({
   name: "signature_request_cancel",
-  description: "Cancels an active signature request — no further signing can occur. Use when a request was activated in error or is no longer needed. Requires: create_signature_request → signatureRequestId. Cannot be undone.",
+  description: "Cancels a signature request — no further signing can occur. Use when a request was activated in error or is no longer needed. Its signatories are messaged that it was cancelled (its validators and observers too, when the request has `notifications` on), also when it is a draft and they had never been invited. Requires: create_signature_request → signatureRequestId. Cannot be undone.",
   inputSchema,
   outputSchema: zSignatureCancelResponse,
   annotations: {
     title: "Signature Request Cancel",
     readOnlyHint: false,
-    destructiveHint: false,
+    destructiveHint: true,
     idempotentHint: false,
-    openWorldHint: false,
+    openWorldHint: true,
   },
   pollable: false,
   idempotencyWindowSeconds: 60,
