@@ -26,7 +26,8 @@ tools in this server yet (its capabilities entry says available: false).
 
 Evidence and Signature each follow the same shape: create a container (case file / signature
 request), add content to it, then seal/activate it. Notification follows a similar shape:
-create a request (draft), add receivers and documents to it, then send it. Prefer the
+create a request (with autosend: false, so that it stays a draft), add receivers and documents
+to it, then send it. Prefer the
 composite tools (evidence_create_sealed, signature_request_full) for the common case of doing
 all of that in one call for Evidence/Signature; Notification has no composite tool yet — use
 the atomic tools in sequence. Use the atomic tools when you need to inspect or react to each

@@ -119,6 +119,14 @@ export const signature_request_full = defineTool({
     "'ana@example.com', coordinates: [{ page: 1, x: 100, y: 100 }] }] }] }) — on a remote (HTTP) " +
     "server send each file as { source: 'base64', filename, contentBase64 } instead.",
   inputSchema,
+  annotations: {
+    title: "Signature Request Full",
+    readOnlyHint: false,
+    // It messages real people and cannot be undone once sent.
+    destructiveHint: true,
+    idempotentHint: false,
+    openWorldHint: true,
+  },
   pollable: false,
   idempotencyWindowSeconds: 60,
   async execute(input, ctx) {
@@ -189,7 +197,7 @@ export const signature_request_full = defineTool({
       if (addDocResponse.error !== undefined) {
         fail(
           `signature_request_full: add document '${doc.filename}' failed for signatureRequestId '${signatureRequestId}' — ${JSON.stringify(addDocResponse.error)}`,
-          "The request exists as a draft: fix the document and add it with add_document_to_signature_request, or cancel the request.",
+          "The request exists as a draft: fix the document and add it with add_document_to_signature_request, or leave the draft as it is. Do not cancel it: cancelling messages the signatories it already has.",
         );
       }
       const addedDoc = addDocResponse.data as { id?: string; url?: string } | undefined;
@@ -213,7 +221,7 @@ export const signature_request_full = defineTool({
       if (!uploadResponse.ok) {
         fail(
           `signature_request_full: upload failed for '${doc.filename}' (HTTP ${uploadResponse.status}; signatureRequestId '${signatureRequestId}', documentId '${documentId}')`,
-          "The document is registered but has no bytes, so the request cannot be activated: cancel it with signature_request_cancel and run signature_request_full again.",
+          "The document is registered but has no bytes, so the request cannot be activated: leave this draft and run signature_request_full again. Do not cancel it: cancelling messages the signatories it already has.",
         );
       }
 
@@ -270,7 +278,7 @@ export const signature_request_full = defineTool({
         if (failed.length > 0) {
           fail(
             `signature_request_full: document(s) ${failed.map((d) => d.id).join(", ")} ended in ERROR while the platform processed them; the request '${signatureRequestId}' was NOT activated (documents created: ${JSON.stringify(documentResults)})`,
-            "Check the file (it must match the hash you sent), then cancel this request or replace the document before activating.",
+            "Check the file (it must match the hash you sent) and run signature_request_full again, leaving this draft: cancelling it messages the signatories it already has.",
           );
         }
         if (
