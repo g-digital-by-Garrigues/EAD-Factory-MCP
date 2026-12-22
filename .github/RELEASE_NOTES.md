@@ -1,31 +1,63 @@
-# EAD Factory MCP v1.6.1
+# EAD Factory MCP v1.7.0
 
-A maintenance release. **Nothing to do**: the same 65 tools, the same variables, the same
-Docker image and commands. The n8n connector does not change.
+Sealing evidence is more reliable, and the search tools accept lists. The same 65 tools and
+the same variables.
 
 ## Changed in the MCP server
 
-**Over HTTP, cached results are kept per caller.** Two callers sending the same input to the
-same tool within its idempotency window (60 seconds for write tools, 24 hours for the replay
-of a long-running task) could get each other's result. One consequence: the replay of a
-long-running task now follows the caller's token, so a retry sent after the token was
-renewed starts a new task instead of returning the original one.
+**`evidence_create_sealed`:**
 
-**`/healthz` reports the real version.** Under the Docker image and `npx` it said `0.0.1`.
+- With an `evidenceGroupId` that already holds evidence, it now seals the group **with
+  everything in it**. Before, the platform refused and the group stayed open.
+- A file whose proof failed is no longer listed as sealed: it comes in `failedEvidences`, with
+  a `warning`. If you read `sealedEvidences`, check `failedEvidences` too.
+- `custodyType: "EXTERNAL"` works. It always failed.
+- If the answer to the closing call is lost, the tool reads the group and goes on, instead of
+  reporting a failure for files that may be sealed.
 
-**The README no longer lists Smithery**, which closed its publishing on 31 October 2026.
+**The same call does not run twice.** When `evidence_create_sealed` or
+`notification_request_send` has been accepted, repeating the identical call within 24 hours
+returns the result or says what to read. It does not seal or send again. The exception is a
+seal in which every file failed.
+
+**The search tools accept a list in a filter**, for example several ids or statuses:
+`evidence_search`, `evidence_group_search` and `evidence_case_file_search`. They always failed
+with one.
+
+**Creating a notification without `autosend` may send it.** The guides said that leaving it
+out gave a draft, but your account's default applies. Send `autosend: false` to get a draft.
+The `/create-notification-request` command now does it, and works as written.
+
+**More tools say that they reach somebody outside your account.** `openWorldHint` is now
+`true` in 8 tools, so your client may ask you to confirm where it did not before.
+
+**One call can carry at most 50,000 elements.** Split larger ones.
+
+**Updated dependencies:** `@modelcontextprotocol/sdk` 1.32 and `zod` 4.6, which fix high
+severity advisories. Validation errors are worded differently.
+
+**Over HTTP**, a long-running task is visible only to the caller that started it, a batch of
+more than 100 messages gets `400`, and only one copy of the server should run, because those
+tasks live in its memory.
 
 ## Changed in the n8n connector
 
-Nothing: the same operations, fields and credential. Its version follows the server's.
+Only descriptions: the same operations, fields and credential.
 
 ## Upgrading the n8n connector
 
 <!-- N8N_UPGRADE -->
+### From 1.6.1
+
+**Nothing to change in your credential or in your workflows.** One thing to check:
+
+**NM Create Request may send the notification at once.** If `autosend` is not sent, your
+account's default applies, and it may be to send. To keep a draft, set `autosend` to false in
+the node. The field now says so.
+
 ### From 1.6.0
 
-**Nothing to do.** Same operations, same fields, same credential: nothing in the connector
-changed in this version.
+The same as from 1.6.1: nothing else changed in the connector.
 
 ### From 1.5.1
 
