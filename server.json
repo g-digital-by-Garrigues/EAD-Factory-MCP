@@ -60,7 +60,7 @@
           "name": "MCP_API_BASE_URL_SIGNATURE"
         },
         {
-          "description": "Path to a file where the SSE bridge persists its state (pollable-task delivery) across restarts. Omit to disable persistence — pollable tasks still work, but in-flight SSE subscriptions are lost on restart.",
+          "description": "Local (stdio) servers only. Path to a file where the SSE bridge persists its state (pollable-task delivery) across restarts. Omit to disable persistence — pollable tasks still work, but in-flight SSE subscriptions are lost on restart.",
           "isRequired": false,
           "isSecret": false,
           "name": "MCP_BRIDGE_STATE_FILE"
@@ -155,12 +155,12 @@
       "transport": {
         "type": "stdio"
       },
-      "version": "1.6.1"
+      "version": "1.7.0"
     }
   ],
   "repository": {
     "source": "github",
     "url": "https://github.com/g-digital-by-Garrigues/EAD-Factory-MCP"
   },
-  "version": "1.6.1"
+  "version": "1.7.0"
 }

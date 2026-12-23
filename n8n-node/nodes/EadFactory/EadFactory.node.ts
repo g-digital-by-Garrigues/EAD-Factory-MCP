@@ -1,4 +1,4 @@
-// EAD Factory node for n8n — @g-digital/n8n-nodes-ead-factory 1.6.1. Generated file: do not edit by hand.
+// EAD Factory node for n8n — @g-digital/n8n-nodes-ead-factory 1.7.0. Generated file: do not edit by hand.
 // The node calls the EAD Factory REST API directly — via fetch() for session/token
 // auth, and via n8n's httpRequestWithAuthentication for the OAuth2 service-account style.
 // Operations: evidence_case_file_delete_bulk, evidence_case_file_search, evidence_case_file_create, evidence_case_file_update_bulk, evidence_case_file_get, evidence_case_file_update, evidence_case_file_relationship_assign, evidence_case_file_report_preview, evidence_case_file_report_generate, evidence_case_file_report_update, evidence_case_file_report_pdf_url_get, evidence_case_file_report_zip_url_get, evidence_case_file_status_update, evidence_report_delete, evidence_group_evidence_register, evidence_group_evidence_get, evidence_group_evidence_delete, evidence_group_evidence_download_url_create, evidence_group_evidence_upload_url_create, evidence_thumbnail_url_get, evidence_search, generate_evidence, evidence_update_bulk, get_evidence, evidence_delete, evidence_update, evidence_download_url_create, evidence_upload_url_create, evidence_temp_file_upload_url_create, evidence_multipart_upload_start, evidence_group_delete_bulk, evidence_group_create, evidence_group_get, evidence_group_discard, evidence_group_update, evidence_group_close, evidence_group_search, evidence_group_update_bulk, evidence_report_pdf_url_get, evidence_report_zip_url_get, create_signature_request, add_document_to_signature_request, add_signatory_to_document, add_validator_to_signatory, add_observer_to_document, activate_signature_request, get_signature_request, signature_request_list, signature_request_cancel, signature_certificate_generate, signature_coordinate_set, signature_document_download_url_get, notification_request_create, notification_request_send, notification_request_status, notification_receiver_add, notification_document_add, notification_document_upload_url_create, notification_certificate_generate, notification_certificate_pdf_url_get
@@ -312,7 +312,7 @@ export class EadFactory implements INodeType {
           {
             name: "NM Add Receiver",
             value: 'notification_receiver_add',
-            description: "Adds one or more receivers to a draft notification request — each receiver becomes its own per-channel notification under the shared requestId (there is no separate receiverId; track receivers by the notificationIds this call returns). Use once per batch of receivers before calling notification_request_send. Requires: notification_request_create → requestId. Each receiver's shape depends on its `provider` (SMTP/SMS/NOTICEMAN/WFB) — see the schema for the fields each variant needs. Notification delivery provider: SMTP = Email delivery. SMS = SMS text message delivery. NOTICEMAN = EAD Factory's own certified notification channel (qualified electronic delivery). NOTICEMAN_AND_WHATSAPP = Certified channel plus a WhatsApp copy. NOTICEMAN_AND_WHATSAPP_AND_RCS = Certified channel plus WhatsApp and RCS copies. NOTICEMAN_AND_RCS = Certified channel plus an RCS (Rich Communication Services) copy. WFB = WhatsApp Business messaging, uncertified (no Noticeman qualified channel). RCS = RCS (Rich Communication Services) messaging only, uncertified.",
+            description: "Adds one or more receivers to a draft notification request — each receiver becomes its own per-channel notification under the shared requestId (there is no separate receiverId; track receivers by the notificationIds this call returns). Use once per batch of receivers before calling notification_request_send; if the request was created with `autosend: true`, they are messaged without that call. Requires: notification_request_create → requestId. Each receiver's shape depends on its `provider` (SMTP/SMS/NOTICEMAN/WFB) — see the schema for the fields each variant needs. Notification delivery provider: SMTP = Email delivery. SMS = SMS text message delivery. NOTICEMAN = EAD Factory's own certified notification channel (qualified electronic delivery). NOTICEMAN_AND_WHATSAPP = Certified channel plus a WhatsApp copy. NOTICEMAN_AND_WHATSAPP_AND_RCS = Certified channel plus WhatsApp and RCS copies. NOTICEMAN_AND_RCS = Certified channel plus an RCS (Rich Communication Services) copy. WFB = WhatsApp Business messaging, uncertified (no Noticeman qualified channel). RCS = RCS (Rich Communication Services) messaging only, uncertified.",
             action: 'Add receiver',
           },
           {
@@ -336,7 +336,7 @@ export class EadFactory implements INodeType {
           {
             name: "NM Create Request",
             value: 'notification_request_create',
-            description: "Creates a new notification request (draft) — the top-level container for receivers and attachments in a certified-notification flow. Use this first, before any other Notification-manager tool. No prerequisites. Set `autosend: true` to also send immediately on activation of the first receiver batch, or leave it false to add more receivers and documents over several calls before calling notification_request_send yourself. `language` and `data` are both required: `data.provider` names the channel (SMTP, NOTICEMAN, SMS, WFB, RCS) and `data` carries that channel's block — for SMTP, `data.smtp` with a `subject` and at least one `receiver`. Without `data` the platform answers 500 with no detail. Returns requestId and one notificationId per receiver given here.",
+            description: "Creates a new notification request (draft) — the top-level container for receivers and attachments in a certified-notification flow. Use this first, before any other Notification-manager tool. No prerequisites. With `autosend: true` it is sent as soon as it is created (or once its attachments are uploaded). To add receivers and documents over several calls and send with notification_request_send, set `autosend: false`: omitted, your account's default applies, and it may be to send. `language` and `data` are both required: `data.provider` names the channel (SMTP, NOTICEMAN, SMS, WFB, RCS) and `data` carries that channel's block — for SMTP, `data.smtp` with a `subject` and at least one `receiver`; for NOTICEMAN, `data.noticeman` with those plus `sender.address` and `notificationType`. Without `data` the platform answers 500 with no detail. Returns requestId and one notificationId per receiver given here.",
             action: 'Create request',
           },
           {
@@ -376,7 +376,7 @@ export class EadFactory implements INodeType {
           {
             name: "NM Add Receiver",
             value: 'notification_receiver_add',
-            description: "Adds one or more receivers to a draft notification request — each receiver becomes its own per-channel notification under the shared requestId (there is no separate receiverId; track receivers by the notificationIds this call returns). Use once per batch of receivers before calling notification_request_send. Requires: notification_request_create → requestId. Each receiver's shape depends on its `provider` (SMTP/SMS/NOTICEMAN/WFB) — see the schema for the fields each variant needs. Notification delivery provider: SMTP = Email delivery. SMS = SMS text message delivery. NOTICEMAN = EAD Factory's own certified notification channel (qualified electronic delivery). NOTICEMAN_AND_WHATSAPP = Certified channel plus a WhatsApp copy. NOTICEMAN_AND_WHATSAPP_AND_RCS = Certified channel plus WhatsApp and RCS copies. NOTICEMAN_AND_RCS = Certified channel plus an RCS (Rich Communication Services) copy. WFB = WhatsApp Business messaging, uncertified (no Noticeman qualified channel). RCS = RCS (Rich Communication Services) messaging only, uncertified.",
+            description: "Adds one or more receivers to a draft notification request — each receiver becomes its own per-channel notification under the shared requestId (there is no separate receiverId; track receivers by the notificationIds this call returns). Use once per batch of receivers before calling notification_request_send; if the request was created with `autosend: true`, they are messaged without that call. Requires: notification_request_create → requestId. Each receiver's shape depends on its `provider` (SMTP/SMS/NOTICEMAN/WFB) — see the schema for the fields each variant needs. Notification delivery provider: SMTP = Email delivery. SMS = SMS text message delivery. NOTICEMAN = EAD Factory's own certified notification channel (qualified electronic delivery). NOTICEMAN_AND_WHATSAPP = Certified channel plus a WhatsApp copy. NOTICEMAN_AND_WHATSAPP_AND_RCS = Certified channel plus WhatsApp and RCS copies. NOTICEMAN_AND_RCS = Certified channel plus an RCS (Rich Communication Services) copy. WFB = WhatsApp Business messaging, uncertified (no Noticeman qualified channel). RCS = RCS (Rich Communication Services) messaging only, uncertified.",
             action: 'Add receiver',
           },
           {
@@ -394,7 +394,7 @@ export class EadFactory implements INodeType {
           {
             name: "NM Create Request",
             value: 'notification_request_create',
-            description: "Creates a new notification request (draft) — the top-level container for receivers and attachments in a certified-notification flow. Use this first, before any other Notification-manager tool. No prerequisites. Set `autosend: true` to also send immediately on activation of the first receiver batch, or leave it false to add more receivers and documents over several calls before calling notification_request_send yourself. `language` and `data` are both required: `data.provider` names the channel (SMTP, NOTICEMAN, SMS, WFB, RCS) and `data` carries that channel's block — for SMTP, `data.smtp` with a `subject` and at least one `receiver`. Without `data` the platform answers 500 with no detail. Returns requestId and one notificationId per receiver given here.",
+            description: "Creates a new notification request (draft) — the top-level container for receivers and attachments in a certified-notification flow. Use this first, before any other Notification-manager tool. No prerequisites. With `autosend: true` it is sent as soon as it is created (or once its attachments are uploaded). To add receivers and documents over several calls and send with notification_request_send, set `autosend: false`: omitted, your account's default applies, and it may be to send. `language` and `data` are both required: `data.provider` names the channel (SMTP, NOTICEMAN, SMS, WFB, RCS) and `data` carries that channel's block — for SMTP, `data.smtp` with a `subject` and at least one `receiver`; for NOTICEMAN, `data.noticeman` with those plus `sender.address` and `notificationType`. Without `data` the platform answers 500 with no detail. Returns requestId and one notificationId per receiver given here.",
             action: 'Create request',
           },
           {
@@ -458,7 +458,7 @@ export class EadFactory implements INodeType {
           {
             name: "SM Cancel Request",
             value: 'signature_request_cancel',
-            description: "Cancels an active signature request — no further signing can occur. Use when a request was activated in error or is no longer needed. Requires: create_signature_request → signatureRequestId. Cannot be undone.",
+            description: "Cancels a signature request — no further signing can occur. Use when a request was activated in error or is no longer needed. Its signatories are messaged that it was cancelled (its validators and observers too, when the request has `notifications` on), also when it is a draft and they had never been invited. Requires: create_signature_request → signatureRequestId. Cannot be undone.",
             action: 'Cancel request',
           },
           {
@@ -470,7 +470,7 @@ export class EadFactory implements INodeType {
           {
             name: "SM Create Signature Request",
             value: 'create_signature_request',
-            description: "Creates a new signature request — the top-level container for documents and signatories in a signing flow. Use this first, before add_document_to_signature_request. No prerequisites. Example: create_signature_request({ name: 'NDA — Acme Corp', createdBy: 'jane@company.com' }) returns { ID, ... } — use the returned ID as signatureRequestId in subsequent calls.",
+            description: "Creates a new signature request — the top-level container for documents and signatories in a signing flow. Use this first, before add_document_to_signature_request. No prerequisites. The platform posts the request's status changes to every address in `webhookUris`. Example: create_signature_request({ name: 'NDA — Acme Corp', createdBy: 'jane@company.com' }) returns { ID, ... } — use the returned ID as signatureRequestId in subsequent calls.",
             action: 'Create signature request',
           },
           {
@@ -709,7 +709,7 @@ export class EadFactory implements INodeType {
         name: 'ignoreNotCompletedEvidences',
         type: 'boolean',
         default: false,
-        description: "Whether to oPTIONAL. When true, evidences that are not COMPLETED are excluded from the report/preview instead of failing the generation. Defaults to the tenant configuration.",
+        description: "Whether to enable this option. OPTIONAL. When true, evidences that are not COMPLETED are excluded from the report/preview instead of failing the generation. Defaults to the tenant configuration.",
         displayOptions: { show: { operation: ['evidence_case_file_report_preview'] } },
       },
       {
@@ -768,7 +768,7 @@ export class EadFactory implements INodeType {
         name: 'ignoreNotCompletedEvidences',
         type: 'boolean',
         default: false,
-        description: "Whether to oPTIONAL. When true, evidences that are not COMPLETED are excluded from the report/preview instead of failing the generation. Defaults to the tenant configuration.",
+        description: "Whether to enable this option. OPTIONAL. When true, evidences that are not COMPLETED are excluded from the report/preview instead of failing the generation. Defaults to the tenant configuration.",
         displayOptions: { show: { operation: ['evidence_case_file_report_generate'] } },
       },
       {
@@ -2865,7 +2865,7 @@ export class EadFactory implements INodeType {
             displayName: "Autosend",
             name: 'autosend',
             type: 'boolean',
-            description: "Whether to enable this option",
+            description: "Whether to enable this option. Send `false` to keep the request as a draft until notification_request_send. `true` sends it as soon as it is created. Omitted, your account's default applies, and it may be to send.",
             default: false,
           },
           {
