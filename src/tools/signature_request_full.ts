@@ -129,6 +129,8 @@ export const signature_request_full = defineTool({
   },
   pollable: false,
   idempotencyWindowSeconds: 60,
+  // Each run writes to the signatories: a retry gets the saved answer whatever was written in between.
+  keepSavedAnswer: true,
   async execute(input, ctx) {
     const { name, description, createdBy, documents, activate } = input as {
       name: string;
