@@ -1,52 +1,35 @@
-# EAD Factory MCP v1.7.0
+# EAD Factory MCP v1.7.1
 
-Sealing evidence is more reliable, and the search tools accept lists. The same 65 tools and
-the same variables.
+A maintenance release: the same 65 tools and the same variables. Nothing to change.
 
 ## Changed in the MCP server
 
-**`evidence_create_sealed`:**
+**A repeated call no longer hides a change.** The server answers an identical call within 60
+seconds with the saved result. Setting a value to A, to B and back to A left it in B and
+answered OK. Now the third call runs. An immediate retry still does not run twice, and a
+saved result says that it is one.
 
-- With an `evidenceGroupId` that already holds evidence, it now seals the group **with
-  everything in it**. Before, the platform refused and the group stayed open.
-- A file whose proof failed is no longer listed as sealed: it comes in `failedEvidences`, with
-  a `warning`. If you read `sealedEvidences`, check `failedEvidences` too.
-- `custodyType: "EXTERNAL"` works. It always failed.
-- If the answer to the closing call is lost, the tool reads the group and goes on, instead of
-  reporting a failure for files that may be sealed.
+**Only network failures are called "transient".** Other errors no longer invite the agent to
+retry the same call.
 
-**The same call does not run twice.** When `evidence_create_sealed` or
-`notification_request_send` has been accepted, repeating the identical call within 24 hours
-returns the result or says what to read. It does not seal or send again. The exception is a
-seal in which every file failed.
+**The server states its real version** when a client connects. It said `1.0.0`.
 
-**The search tools accept a list in a filter**, for example several ids or statuses:
-`evidence_search`, `evidence_group_search` and `evidence_case_file_search`. They always failed
-with one.
-
-**Creating a notification without `autosend` may send it.** The guides said that leaving it
-out gave a draft, but your account's default applies. Send `autosend: false` to get a draft.
-The `/create-notification-request` command now does it, and works as written.
-
-**More tools say that they reach somebody outside your account.** `openWorldHint` is now
-`true` in 8 tools, so your client may ask you to confirm where it did not before.
-
-**One call can carry at most 50,000 elements.** Split larger ones.
-
-**Updated dependencies:** `@modelcontextprotocol/sdk` 1.32 and `zod` 4.6, which fix high
-severity advisories. Validation errors are worded differently.
-
-**Over HTTP**, a long-running task is visible only to the caller that started it, a batch of
-more than 100 messages gets `400`, and only one copy of the server should run, because those
-tasks live in its memory.
+**Over HTTP** (`MCP_TRANSPORT=http`, the mode the Docker image starts in), requests from the web
+origins of the main AI platforms, automation tools and MCP directories are accepted without
+configuration. Any other origin is still refused unless you list it in
+`MCP_ALLOWED_ORIGINS`.
 
 ## Changed in the n8n connector
 
-Only descriptions: the same operations, fields and credential.
+Nothing: the same operations, fields and credential. Its version follows the server's.
 
 ## Upgrading the n8n connector
 
 <!-- N8N_UPGRADE -->
+### From 1.7.0
+
+**Nothing to do.** The connector does not change.
+
 ### From 1.6.1
 
 **Nothing to change in your credential or in your workflows.** One thing to check:
