@@ -130,6 +130,10 @@ This node requires a "EAD Factory OAuth2 API" credential with the following fiel
 
 ## Upgrading
 
+### From 1.7.0
+
+**Nothing to do.** The connector does not change.
+
 ### From 1.6.1
 
 **Nothing to change in your credential or in your workflows.** One thing to check:
