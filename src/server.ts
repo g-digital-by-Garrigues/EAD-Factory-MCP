@@ -70,7 +70,6 @@ import { ead_factory_health } from "./tools/ead_factory_health.js";
 
 await createServer({
   name: "io.github.g-digital-by-Garrigues/ead-factory",
-  version: "1.0.0",
   tools: [
     evidence_case_file_delete_bulk,
 evidence_case_file_search,
